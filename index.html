@@ -425,6 +425,12 @@ details.why[open] summary{margin-bottom:4px}
 .encounter .av{width:46px;height:50px;flex:none;border-radius:50% 50% 8px 8px;overflow:hidden;background:var(--surface)}
 .encounter .av svg{width:100%;height:auto;display:block}
 .monthflash{position:absolute;top:16px;right:18px;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:800;font-size:1.3rem;padding:6px 14px;border-radius:12px}
+/* the old screen, held still while it fades off the new one */
+.scene-out{position:fixed !important;inset:0;z-index:400;pointer-events:none;overflow:hidden}
+.scene-out,.scene-out *,.scene-out *::before,.scene-out *::after{transition:none !important}
+.scene-out *,.scene-out *::before,.scene-out *::after{animation:none !important}.scene-out .confetti{display:none}
+.scene-out.going-in{animation:sceneIn .32s ease-in both}.scene-out.going-out{animation:sceneOut .32s ease-in both}
+@keyframes sceneIn{to{opacity:0;transform:scale(1.025)}}@keyframes sceneOut{to{opacity:0;transform:scale(.98)}}
 @media (prefers-reduced-motion:no-preference){.monthflash{animation:flash 2.4s ease-out forwards}@keyframes flash{0%{opacity:0;transform:translateX(30px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}}
 .cele-scrim{position:fixed;inset:0;z-index:80;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
 .cele{position:relative;background:var(--surface);border-radius:20px;padding:28px;max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -7676,7 +7682,7 @@ function renderCele(){
   const c = UI.cele && UI.cele[0]; if (!c) return '';
   if (!celeShown()) return '';   // wait until the conversation or thought is over
   const cols = ['#d99f05','#d6487a','#2a78d6','#1b6a55','#eb6834','#6b4fa0'];
-  const conf = Array.from({length:36}, (_, i) => `<i class="confetti" style="left:${(i*37)%100}%;background:${cols[i % cols.length]};animation-duration:${2 + (i % 5)*0.4}s;animation-delay:${(i % 7)*0.09}s"></i>`).join('');
+  const conf = Array.from({length:36}, (_, i) => `<i class="confetti" data-again="${String(c.title).replace(/"/g, '')}" style="left:${(i*37)%100}%;background:${cols[i % cols.length]};animation-duration:${2 + (i % 5)*0.4}s;animation-delay:${(i % 7)*0.09}s"></i>`).join('');
   return `<div class="cele-scrim">${conf}<div class="cele" role="dialog" aria-modal="true" aria-labelledby="cele-t"><span class="badge-big">${c.badge}</span>${c.penny ? `<div class="av penny">${PENNY_SVG}</div>` : c.look && c.look !== 'app' ? `<div class="av">${avatar(c.look, 'wow')}</div>` : ''}<h2 id="cele-t">${c.title}</h2>${c.sub ? `<p class="ink2">${c.sub}</p>` : ''}<button class="btn primary" data-act="celeok">${UI.cele.length > 1 ? 'Next →' : 'Nice!'}</button></div></div>`;
 }
 
@@ -11451,7 +11457,8 @@ function openStepData(O){
       opts:[
         {label:'Stay with Mum and Dad', sub:`Board ${money(rent('parents'))}/wk · ${money(rent('parents')*52)} a year · food and bills included · ${tripSub(startTrip(O.city, 'parents'))}`, set:{housing:'parents'}, say:`${D}: "Board is ${money(rent('parents'))} a week, and you're on bins." The cheapest way to save a deposit, but that's ${hrsLabel(startTrip(O.city, 'parents').h*2)} of travel every work day and less sleep. You can move closer any time.`},
         {label:'Room in a share house', sub:`${money(rent('share'))}/wk · ${money(rent('share')*52)} a year · a workmate from the hospital has a spare room · buy your own food · ${tripSub(startTrip(O.city, 'share'))}`, set:{housing:'share'}, say:`${Si}: "Can I visit? I want to see you live with strangers." Make sure every housemate's name is on the bills.`},
-        {label:'My own one-bedroom', sub:`${money(rent('solo'))}/wk · ${money(rent('solo')*52)} a year · 4 weeks' bond up front · ${tripSub(startTrip(O.city, 'solo'))}`, set:{housing:'solo'}, say:`${M}: "Take photos of every scuff before you move in." The bond is held by the ${C.st} bond authority, not the landlord.`}]},
+        {label:'My own one-bedroom', sub:`${money(rent('solo'))}/wk · ${money(rent('solo')*52)} a year · 4 weeks' bond up front · ${tripSub(startTrip(O.city, 'solo'))}`, set:{housing:'solo'}, say:`${M}: "Take photos of every scuff before you move in." The bond is held by the ${C.st} bond authority, not the landlord.`},
+        {label:'Wait, it was a different city', go:'match'}]},
     gift:{who:'dad', mood:'love', say:`One more thing. Grandma sent <b>${money(O.gp)}</b>, Aunty ${O.aunt} sent <b>${money(O.giftAmt)}</b>, and your mum and I want to add <b>${money(O.parents)}</b>. That's <b>${money(total)}</b>. Gifts from family aren't income, so there's no tax on it. What will you do with it?`,
       opts:[
         {label:'Put it in a high-interest savings account', key:true, sub:'Earns interest · you can take it out any day', set:{gift:'save'}, say:`${M}: "That's my sensible child." An emergency fund of three months' costs means one bad month doesn't land on a credit card.`},
@@ -11609,8 +11616,7 @@ function renderOpening(){
   const i = OPEN_STEPS.indexOf(O.step), dressing = O.step === 'look', walk = !!O.walkIn; O.walkIn = false;
   const btn = (o, j) => `<button class="sc-reply ${o.key ? 'key' : ''}" data-act="${o.look ? 'olook' : o.finish ? 'ofinish' : o.go ? 'ostep' : 'oset'}" data-k="${o.go || j}"><span class="l"><span>${o.label}</span>${o.sub ? `<small>${o.sub}</small>` : ''}</span></button>`;
   let replies = keyMix((D.opts || []).map((o, j) => ({key:o.key, label:o.label, html:btn(o, j)}))).map(x => x.html).join('');
-  if (D.cities) replies = Object.entries(CITIES).map(([k, c]) => { const pp = startPay(k); return `<button class="sc-reply o-city${O.city === k ? ' on' : ''}" data-act="ocity" data-k="${k}"><span class="l"><span>${c.name} <small>${c.st}</small></span><small>Intern pay ${kmoney(pp.total)} · share room ${money(HOUSING.share.weekly*c.rent)}/wk · homes ${c.price === 1 ? 'priciest' : pct(c.price - 1, 0)}</small></span></button>`; }).join('')
-    + `<button class="sc-reply" data-act="ostep" data-k="live"><span class="l"><span>"${C.name}! ${C.hosp}."</span><small>${C.vibe}</small></span></button>`;
+  if (D.cities) replies = Object.entries(CITIES).map(([k, c]) => { const pp = startPay(k); return `<button class="sc-reply o-city${O.matched && O.city === k ? ' on' : ''}" data-act="ocity" data-k="${k}"><span class="l"><span>${c.name} <small>${c.st}</small></span><small>Intern pay ${kmoney(pp.total)} · share room ${money(HOUSING.share.weekly*c.rent)}/wk · homes ${c.price === 1 ? 'priciest' : pct(c.price - 1, 0)}</small></span></button>`; }).join('');
   const names = D.input ? `<div class="o-name"><label>First name<input type="text" data-oname="first" value="${O.first}" maxlength="16"></label><label>Surname<input type="text" data-oname="sur" value="${O.sur}" maxlength="18"></label></div>` : '';
   // where everyone stands: your family on the left, you next to your reply bubble
   const spots = {sis:[8, 10.2], dad:[19.5, 12], mum:[31, 11.1]}, meL = dressing ? 25 : 43, meW = dressing ? 21 : 11.5;
@@ -11645,8 +11651,9 @@ function openingPick(act, k){
   if (act === 'olook'){ const sk = O.look.skin, fem = anFem(O.look); O.look = randLook(); O.look.skin = sk; O.look.female = fem; O.reply = 'You check your reflection in the oven door. Looking very doctor-ish.'; }
   if (act === 'olt'){ O.lkTab = k; O.lkPg = 0; O.lkCp = 0; render(); return; }
   if (act === 'olpg'){ const [w, d] = k.split(':'); if (w === 'i') O.lkPg = Math.max(0, (O.lkPg || 0) + Number(d)); else O.lkCp = Math.max(0, (O.lkCp || 0) + Number(d)); render(); return; }
-  if (act === 'ocity'){ O.city = k; O.reply = ''; }
-  if (act === 'ostep'){ if (O.step === 'look' && k === 'hi') O.walkIn = true; O.reply = O.step === 'match' ? `${O.fam.dad.name}: "${CITIES[O.city].name}! Right, I'm telling everyone."` : ''; O.step = k; }
+  // one tap answers the question; "check the letter again" on the next step comes back here after a mis-tap
+  if (act === 'ocity'){ O.city = k; O.matched = true; O.reply = `${O.fam.dad.name}: "${CITIES[k].name}! Right, I'm telling everyone."`; next(); }
+  if (act === 'ostep'){ if (O.step === 'look' && k === 'hi') O.walkIn = true; O.reply = ''; O.step = k; }
   if (act === 'oset'){ const o = D.opts[Number(k)]; Object.assign(O, o.set || {}); O.reply = o.say || ''; next(); }
   if (act === 'ofinish'){ O.flash = true; render(); setTimeout(openingFinish, 650); return; }
   render();
@@ -17350,10 +17357,52 @@ function appRefresh(){
   const dock = $('.dock'); if (dock) dock.outerHTML = renderDock();
   save();
 }
+/* ----- smooth screens -----
+   render() redraws the whole page, which on its own would cut hard between places and start every animation again.
+   sceneLeave/sceneEnter fade a still copy of the old screen over the new one when you move somewhere else.
+   animCarry lets animations that were already on screen carry on from where they were, so only what's new moves in. */
+const SCENE = {key:null, seen:new Map(), out:null}, SCENE_MS = 340;
+function sceneKey(){   // [name, how far in you are]
+  if (!S) return UI.open ? [UI.open.step === 'look' ? 'robing' : 'hall', 1] : ['start', 0];
+  if (UI.cut) return ['trip:' + UI.cut.step, 5]; if (UI.carCut) return ['carcut', 5];
+  if (UI.talk) return ['talk:' + UI.talk.npc, 5];
+  if (UI.air) return ['air', 4]; if (UI.fshop) return ['clothes', 4]; if (UI.yard) return ['yard', 3];
+  if (UI.tab !== 'life') return ['in:' + UI.tab, 4];
+  return UI.scene === 'town' ? ['town:' + (S.life ? zoneNow(S) : ''), 3] : ['home', 2];
+}
+const animNow = () => (document.timeline && document.timeline.currentTime) || 0;
+function animList(fn){   // every CSS animation on the page, with a name that stays the same across redraws
+  if (!document.getAnimations) return; const n = {};
+  for (const a of document.getAnimations()){ const e = a.effect, el = e && e.target; if (!a.animationName || !el || !el.closest('#app')) continue;
+    const loop = e.getTiming().iterations === Infinity;
+    let k = `${a.animationName}|${el.getAttribute('class') || el.tagName}|${e.pseudoElement || ''}|${el.dataset.again || ''}|${loop ? '' : el.textContent.replace(/\d/g, '').slice(0, 160)}`;
+    n[k] = (n[k] || 0) + 1; k += '|' + n[k]; fn(a, k); }
+}
+function animCarry(){
+  const now = animNow(), was = SCENE.seen, seen = new Map();
+  animList((a, k) => { const at = was.get(k); seen.set(k, at ?? now); if (at != null && now > at) try { a.currentTime = now - at; } catch(e){} });
+  SCENE.seen = seen;
+}
+function sceneLeave(){
+  const [key, depth] = sceneKey(), was = SCENE.key, app = $('#app'); SCENE.key = [key, depth];
+  if (was && was[0] === key){ const now = animNow(); animList((a, k) => { if (!SCENE.seen.has(k) && a.currentTime != null) SCENE.seen.set(k, now - a.currentTime); }); return null; }
+  SCENE.seen = new Map();
+  if (!was || !app.firstElementChild || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const old = app.cloneNode(true), a = app.querySelectorAll('*'), b = old.querySelectorAll('*'), scr = [];
+  a.forEach((e, i) => { if (e.scrollLeft || e.scrollTop) scr.push([b[i], e.scrollLeft, e.scrollTop]); });   // a map stays where you'd slid it to
+  for (const e of old.querySelectorAll('[data-act]')) e.dataset.act = '';   // it only looks like buttons: nothing can press the old screen
+  old.classList.add('scene-out', depth >= was[1] ? 'going-in' : 'going-out'); old.setAttribute('aria-hidden', 'true'); old.inert = true;
+  return {old, scr};
+}
+function sceneEnter(o){
+  if (!o) return; if (SCENE.out) SCENE.out.remove(); SCENE.out = o.old; document.body.appendChild(o.old);
+  for (const [e, x, y] of o.scr){ e.scrollLeft = x; e.scrollTop = y; }
+  setTimeout(() => { o.old.remove(); if (SCENE.out === o.old) SCENE.out = null; }, SCENE_MS);
+}
 function render(){
   if (UI.preview && UI.preview.live && (!UI.talk || UI.talk.npc !== UI.preview.npc)) previewEnd(true);   // however the conversation ended (or moved on to someone else), put the real game back
   const app = $('#app');
-  if (!S){ app.innerHTML = renderStart() + devPanel(); if (typeOut.done && typeOut.el && !typeOut.el.isConnected) typeOut.done(); openAfterRender(); return; }
+  if (!S){ const leave = sceneLeave(); app.innerHTML = renderStart() + devPanel(); animCarry(); sceneEnter(leave); if (typeOut.done && typeOut.el && !typeOut.el.isConnected) typeOut.done(); openAfterRender(); return; }
   docSync(S); lifeInit(S); clockInit(S); devApply(); checkProgress();
   if (S.life.tut){ S.life.tut.f['tab_' + UI.tab] = true; if (UI.hphone) S.life.tut.f.phone = true; tutCheck(); }
   S.life.seen = S.life.seen || {}; S.life.seen[UI.tab] = true; if (UI.tab === 'tax' && TG_STEPS[UI.tgStep || 0] && TG_STEPS[UI.tgStep || 0].id === 'super') S.life.seen.super = true;
@@ -17374,11 +17423,14 @@ function render(){
     body = head.includes('class="in-scene"') ? head + `<div class="in-sheet${UI.sheet === UI.tab ? ' open' : ''}" role="dialog" aria-label="Details"><div class="in-sheet-top"><b>${SHEET_LABEL[UI.tab] || '📋 Details'}</b><button class="x" data-act="insheet" aria-label="Close">×</button></div>${interiorHead.intro ? `<p class="in-intro">${interiorHead.intro}</p>` : ''}${interiorHead.others || ''}${body}</div>` : head + body; }
   const shTop = ($('.in-sheet') || {}).scrollTop || 0;
   const tgTop = ($('.tg-card .tg-body') || {}).scrollTop || 0;
+  const leave = sceneLeave();
   app.innerHTML = `<div class="main game"><section class="panel ${inside ? 'interior' : 'is-town'}" id="panel">${body}${sheetHtml}</section>${S.phase === 'done' ? `<aside class="side" id="side">${renderSide()}</aside>` : ''}</div>` + renderDock() + renderModal() + renderCele() + (typeof payslipModal === 'function' ? payslipModal() : '') + (typeof incomingCall === 'function' ? incomingCall() : '') + (typeof bookModal === 'function' ? bookModal() : '') + fashionScene() + (typeof tripCut === 'function' ? tripCut() : '') + (typeof airScene === 'function' ? airScene() + yardScene() + foodVig : '') + carCut() + devPanel();
   if (shTop){ const sh = $('.in-sheet'); if (sh) sh.scrollTop = shTop; }
   // guided places: gather the steps, content and buttons onto one card that sits over the scene
   { const tg = $('.tg'); if (tg && !tg.querySelector(':scope > .tg-card')){ const card = document.createElement('div'); card.className = 'tg-card'; [...tg.children].filter(c => !c.classList.contains('tg-stage')).forEach(c => card.appendChild(c)); tg.appendChild(card); if (tgTop) { const b = card.querySelector('.tg-body'); if (b) b.scrollTop = tgTop; } } }
+  animCarry();
   lifeAfterRender();
+  sceneEnter(leave);
 }
 // a first-year fortnight in the hand: after tax and HELP, with the hospital's tax-free packaging, the same sum the Budget shows
 function startFort(pp){ const H = SECTORS.hospital, pkg = Math.min(H.pkg, pp.total*0.3), taxable = Math.max(0, pp.total - pkg - H.meal); return (taxable - payg(taxable, START_FY, true) + pkg + H.meal)/26; }
@@ -18784,7 +18836,7 @@ document.addEventListener('click', e => {
   const stay = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
   const A = {
     onew:()=>openingNew(), oquick:()=>openingQuick(), tutskip:()=>{ if (S && S.life && S.life.tut){ S.life.tut.done = true; UI.tutShow = false; phoneUnlocks(S); notify('💬', 'Mel', 'No worries, you\'ve got this. Your goals are in the bottom corner, and you can always text me from your phone. 🍀'); save(); render(); } },
-    olook:()=>openingPick('olook', k), olk:()=>openingPick('olk', k), olt:()=>openingPick('olt', k), olpg:()=>openingPick('olpg', k), ocity:()=>openingPick('ocity', k), ostep:()=>pickFx(a, () => openingPick('ostep', k)), oset:()=>pickFx(a, () => openingPick('oset', k)), ofinish:()=>openingPick('ofinish', k),
+    olook:()=>openingPick('olook', k), olk:()=>openingPick('olk', k), olt:()=>openingPick('olt', k), olpg:()=>openingPick('olpg', k), ocity:()=>pickFx(a, () => openingPick('ocity', k)), ostep:()=>pickFx(a, () => openingPick('ostep', k)), oset:()=>pickFx(a, () => openingPick('oset', k)), ofinish:()=>openingPick('ofinish', k),
     hperson:()=>homePerson(k), fshopgo:()=>fsOpen('shop'), fst:()=>{ Object.assign(UI.fshop, {tab:k, pg:0, cp:0, try:null}); render(); }, fspg:()=>{ const [w, d] = k.split(':'), F = UI.fshop; if (w === 'i') F.pg = Math.max(0, (F.pg || 0) + Number(d)); else F.cp = Math.max(0, (F.cp || 0) + Number(d)); render(); }, fsk:()=>fsPick(k), fsc:()=>{ const i = k.indexOf(':'), f = k.slice(0, i), c = k.slice(i + 1), F = UI.fshop, W = S.life.look.wear; if (F.try && f === 'bag') F.try.v = c; else W[f] = c; save(); render(); }, fsbuy:()=>fsBuy(), fsback:()=>{ UI.fshop.try = null; render(); }, fsclose:()=>fsClose(), hpriv:()=>toast(`${k}. That's their space, not yours.`), hobj:()=>{ UI.hmenuAt = null; if (k === 'yard' && outRoom(S)){ UI.yard = {at:null}; UI.hmenu = null; render(); return; } UI.hmenu = UI.hmenu === k ? null : k; UI.hphone = false; render(); }, hmenu:()=>{ UI.hmenu = null; render(); }, hdo:()=>homeDo(k, Number(a.dataset.i)),
     hspeed:()=>{ UI.speed = Number(k); if (UI.speed > 0) UI.lastSpeed = UI.speed; CLOCK.last = performance.now(); if (UI.speed > 0 && S.life.tut) S.life.tut.f.played = true; tutCheck(); save(); render(); },
     hskip:()=>{ if (S.life.month >= 12) return; skipToFree(S); tutCheck(); save(); render(); },

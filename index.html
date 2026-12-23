@@ -425,6 +425,11 @@ details.why[open] summary{margin-bottom:4px}
 .encounter .av{width:46px;height:50px;flex:none;border-radius:50% 50% 8px 8px;overflow:hidden;background:var(--surface)}
 .encounter .av svg{width:100%;height:auto;display:block}
 .monthflash{position:absolute;top:16px;right:18px;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:800;font-size:1.3rem;padding:6px 14px;border-radius:12px}
+/* the last expression, fading off the new one */
+.face-out{position:absolute !important;left:0;top:0;width:100% !important;height:auto;pointer-events:none}.sc-callface .face-out{left:5%;top:auto;bottom:0;width:90% !important}
+.sc-place .sc-bank{display:inline;font:inherit}
+/* the same person carrying on: the bubble only settles, it doesn't pop in again */
+.sc-bub.more,.ob-bub.more{animation:bubmore .24s ease-out}@keyframes bubmore{from{transform:scale(.985);opacity:.75}to{transform:none;opacity:1}}
 /* something you just closed, fading out where it was */
 .bye{pointer-events:none !important;animation:bye .18s ease-in both !important}.bye *,.bye *::before,.bye *::after{animation:none !important}
 @keyframes bye{to{opacity:0;scale:.97}}
@@ -9388,7 +9393,7 @@ function modalTalk(){
     <div class="sc-stage">${bg}
       <div class="sc-top">
         <span class="sc-place sc-who"><small>${nv(N.role)}</small><b id="tk-name">${call ? '📞 ' : ''}${nv(N.name)}</b>${vital ? '<em class="sc-vital">Important · finish this one</em>' : ''}</span>
-        <span class="sc-place"><b>${T.place ? T.place : visit ? `${here ? here.label : 'At home'} · ${T.npc === 'jmo' && jmoHome(S) ? `with ${nv(N.short)}` : `${nv(N.short)}'s visiting`}` : call ? (here ? here.label : 'On the phone') : nv(N.place).replace(/^Work · /, '').replace(/^./, c => c.toUpperCase())}</b><span>${dateLabel(S)} · ${timeLabel(L.hour)}</span><span>Energy ${L.energy} · Bank ${money(available(S))}</span></span>
+        <span class="sc-place"><b>${T.place ? T.place : visit ? `${here ? here.label : 'At home'} · ${T.npc === 'jmo' && jmoHome(S) ? `with ${nv(N.short)}` : `${nv(N.short)}'s visiting`}` : call ? (here ? here.label : 'On the phone') : nv(N.place).replace(/^Work · /, '').replace(/^./, c => c.toUpperCase())}</b><span>${dateLabel(S)} · ${timeLabel(L.hour)}</span><span>Energy ${L.energy} · Bank <b class="sc-bank" data-count="avail" data-n="${available(S)}">${money(available(S))}</b></span></span>
         ${meta ? `<span class="sc-meta">${meta}</span>` : ''}${game}${kick}
         ${!call && !vital ? '<button class="sc-leave" data-act="talkclose">👋 Leave</button>' : ''}
       </div>
@@ -17426,18 +17431,38 @@ function flowAfter(was, moved){
   for (const i of document.querySelectorAll('#app .lm .bar i')){ const w = FLOW.bars[barKey(i)]; if (w && w !== i.style.width) i.animate([{width:w}, {width:i.style.width}], {duration:600, easing:'ease-out'}); }
   for (const b of document.querySelectorAll('#app [data-count]')){ const a = FLOW.nums[b.dataset.count], z = Number(b.dataset.n); if (a != null && Number.isFinite(a) && Math.abs(z - a) >= 1) countTo(b, a, z); }
 }
+// the people in a conversation: a new expression fades in over the old one, the speaker steps forward, and hearts beat when they fill
+const folkList = () => [...document.querySelectorAll('#app .sc-stage .sc-npc, #app .sc-stage .sc-me, #app .sc-stage .sc-with, #app .sc-callface, #app .o-who')].map(e => {
+  const n = e.querySelector(':scope > span:not(.sc-emote):not(.sc-phone)');
+  return {e, svg:e.querySelector(':scope > svg:not(.face-out)'), k:e.classList.contains('me') ? 'me' : `${e.classList[0]}|${e.title || (e.classList[0] === 'o-who' && n ? n.textContent : '')}`}; }).filter(p => p.svg);
+const heartsNow = () => { const h = document.querySelector('#app .sc-meta .hearts'), m = h && /\d+/.exec(h.getAttribute('aria-label')); return m ? Number(m[0]) : null; };
+function folkBefore(){ if (flowStill()) return null; return {folk:new Map(folkList().map(p => [p.k, {svg:p.svg, html:p.svg.innerHTML, up:p.e.classList.contains('speaking')}])), hearts:heartsNow(), bub:!!document.querySelector('#app .sc-stage .sc-bub, #app .ob-bub'), who:(document.querySelector('#app .ob-who') || {}).textContent}; }
+function folkAfter(was, moved){
+  if (!was || moved || flowStill()) return;
+  for (const p of folkList()){ const o = was.folk.get(p.k); if (!o) continue;
+    if (o.html !== p.svg.innerHTML){ const c = o.svg.cloneNode(true); c.setAttribute('class', 'face-out'); if (getComputedStyle(p.e).position === 'static') p.e.style.position = 'relative';
+      p.svg.after(c); for (const a of c.getAnimations()){ const b = p.svg.getAnimations().find(x => x.animationName === a.animationName); if (b) a.currentTime = b.currentTime; }   // breathe in step
+      c.animate([{opacity:1}, {opacity:1, offset:.25}, {opacity:0}], {duration:FACE_MS, fill:'forwards'}); setTimeout(() => c.remove(), FACE_MS); }
+    const up = p.e.classList.contains('speaking'), at = on => `translateX(-50%) scale(${on ? 1.06 : 1})`;
+    if (up !== o.up && p.e.classList.contains('o-who')) p.e.animate([{transform:at(o.up)}, {transform:at(up)}], {duration:280, easing:'ease-out'}); }
+  // the same person carrying on: their bubble stays put and only the words change
+  const b = document.querySelector('#app .sc-stage .sc-bub, #app .ob-bub'); if (b && was.bub && was.who === (document.querySelector('#app .ob-who') || {}).textContent) b.classList.add('more');
+  const h = heartsNow(); if (h != null && was.hearts != null && Math.round(h) !== Math.round(was.hearts)) document.querySelectorAll('#app .sc-meta .hearts i.on, #app .sc-meta .hearts i.part').forEach((i, j) => i.animate([{scale:1}, {scale:h > was.hearts ? 1.5 : .6}, {scale:1}], {duration:420, delay:j*60, easing:'ease-out'}));
+}
+const FACE_MS = 320;
 function countTo(b, a, z){
   const end = b.textContent, t0 = performance.now(), ms = 700;
   const done = () => { b.textContent = end; delete b.dataset.at; };
   const step = () => { if (!b.isConnected || b.dataset.at == null) return; const f = Math.min(1, (performance.now() - t0)/ms); if (f >= 1) return done();
     const v = a + (z - a)*(1 - (1 - f)**3); b.dataset.at = v; b.textContent = money(v); requestAnimationFrame(step); };
-  b.dataset.at = a; b.textContent = money(a); b.animate([{color:z > a ? '#8ff0b8' : '#ffb09c'}, {color:z > a ? '#8ff0b8' : '#ffb09c', offset:.6}, {}], {duration:1100});
+  const col = b.closest('.hb-money') ? (z > a ? '#8ff0b8' : '#ffb09c') : z > a ? 'var(--good)' : 'var(--bad)';   // light tints on the dark top bar
+  b.dataset.at = a; b.textContent = money(a); b.animate([{color:col}, {color:col, offset:.6}, {}], {duration:1100});
   requestAnimationFrame(step); setTimeout(() => { if (b.dataset.at != null) done(); }, ms + 150);   // lands on the right figure even if the tab was in the background
 }
 function render(){
   if (UI.preview && UI.preview.live && (!UI.talk || UI.talk.npc !== UI.preview.npc)) previewEnd(true);   // however the conversation ended (or moved on to someone else), put the real game back
   const app = $('#app');
-  if (!S){ const leave = sceneLeave(); app.innerHTML = renderStart() + devPanel(); animCarry(); sceneEnter(leave); if (typeOut.done && typeOut.el && !typeOut.el.isConnected) typeOut.done(); openAfterRender(); return; }
+  if (!S){ const folk = folkBefore(), scene0 = SCENE.key && SCENE.key[0], leave = sceneLeave(); app.innerHTML = renderStart() + devPanel(); animCarry(); folkAfter(folk, scene0 !== SCENE.key[0]); sceneEnter(leave); if (typeOut.done && typeOut.el && !typeOut.el.isConnected) typeOut.done(); openAfterRender(); return; }
   docSync(S); lifeInit(S); clockInit(S); devApply(); checkProgress();
   if (S.life.tut){ S.life.tut.f['tab_' + UI.tab] = true; if (UI.hphone) S.life.tut.f.phone = true; tutCheck(); }
   S.life.seen = S.life.seen || {}; S.life.seen[UI.tab] = true; if (UI.tab === 'tax' && TG_STEPS[UI.tgStep || 0] && TG_STEPS[UI.tgStep || 0].id === 'super') S.life.seen.super = true;
@@ -17458,14 +17483,14 @@ function render(){
     body = head.includes('class="in-scene"') ? head + `<div class="in-sheet${UI.sheet === UI.tab ? ' open' : ''}" role="dialog" aria-label="Details"><div class="in-sheet-top"><b>${SHEET_LABEL[UI.tab] || '📋 Details'}</b><button class="x" data-act="insheet" aria-label="Close">×</button></div>${interiorHead.intro ? `<p class="in-intro">${interiorHead.intro}</p>` : ''}${interiorHead.others || ''}${body}</div>` : head + body; }
   const shTop = ($('.in-sheet') || {}).scrollTop || 0;
   const tgTop = ($('.tg-card .tg-body') || {}).scrollTop || 0;
-  const was = flowBefore(), scene0 = SCENE.key && SCENE.key[0], leave = sceneLeave();
+  const was = flowBefore(), folk = folkBefore(), scene0 = SCENE.key && SCENE.key[0], leave = sceneLeave();
   app.innerHTML = `<div class="main game"><section class="panel ${inside ? 'interior' : 'is-town'}" id="panel">${body}${sheetHtml}</section>${S.phase === 'done' ? `<aside class="side" id="side">${renderSide()}</aside>` : ''}</div>` + renderDock() + renderModal() + renderCele() + (typeof payslipModal === 'function' ? payslipModal() : '') + (typeof incomingCall === 'function' ? incomingCall() : '') + (typeof bookModal === 'function' ? bookModal() : '') + fashionScene() + (typeof tripCut === 'function' ? tripCut() : '') + (typeof airScene === 'function' ? airScene() + yardScene() + foodVig : '') + carCut() + devPanel();
   if (shTop){ const sh = $('.in-sheet'); if (sh) sh.scrollTop = shTop; }
   // guided places: gather the steps, content and buttons onto one card that sits over the scene
   { const tg = $('.tg'); if (tg && !tg.querySelector(':scope > .tg-card')){ const card = document.createElement('div'); card.className = 'tg-card'; [...tg.children].filter(c => !c.classList.contains('tg-stage')).forEach(c => card.appendChild(c)); tg.appendChild(card); if (tgTop) { const b = card.querySelector('.tg-body'); if (b) b.scrollTop = tgTop; } } }
   animCarry();
   lifeAfterRender();
-  flowAfter(was, scene0 !== SCENE.key[0]); sceneEnter(leave);
+  flowAfter(was, scene0 !== SCENE.key[0]); folkAfter(folk, scene0 !== SCENE.key[0]); sceneEnter(leave);
 }
 // a first-year fortnight in the hand: after tax and HELP, with the hospital's tax-free packaging, the same sum the Budget shows
 function startFort(pp){ const H = SECTORS.hospital, pkg = Math.min(H.pkg, pp.total*0.3), taxable = Math.max(0, pp.total - pkg - H.meal); return (taxable - payg(taxable, START_FY, true) + pkg + H.meal)/26; }

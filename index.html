@@ -439,6 +439,8 @@ details.why[open] summary{margin-bottom:4px}
 .scene-out,.scene-out *,.scene-out *::before,.scene-out *::after{transition:none !important}
 .scene-out *,.scene-out *::before,.scene-out *::after{animation:none !important}.scene-out .confetti{display:none}
 .scene-out.going-in{animation:sceneIn .32s ease-in both}.scene-out.going-out{animation:sceneOut .32s ease-in both}
+/* in town the map itself moves (townCam), so the old screen only fades */
+.scene-out.travelling{animation:sceneFade .48s ease-in-out both}@keyframes sceneFade{0%,15%{opacity:1}to{opacity:0}}
 @keyframes sceneIn{to{opacity:0;transform:scale(1.025)}}@keyframes sceneOut{to{opacity:0;transform:scale(.98)}}
 @media (prefers-reduced-motion:no-preference){.monthflash{animation:flash 2.4s ease-out forwards}@keyframes flash{0%{opacity:0;transform:translateX(30px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}}
 .cele-scrim{position:fixed;inset:0;z-index:80;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
@@ -1006,8 +1008,8 @@ button.tut-glow,.btn.tut-glow,.spd.tut-glow{outline:3px solid #2a9d8f;outline-of
 .hroom{width:min(100%, calc((100vh - 230px)*940/640))}
 .o-stage{width:min(100%, calc(46vh*940/420));margin:0 auto;max-height:46vh}
 .opening{max-width:980px}
-#app.imm-on .main.game{max-width:none}
-#app.imm-on .panel{padding:0;border:0;background:none;box-shadow:none}
+:is(#app,.scene-out).imm-on .main.game{max-width:none}
+:is(#app,.scene-out).imm-on .panel{padding:0;border:0;background:none;box-shadow:none}
 .tg.imm{position:relative;height:calc(100vh - 175px);min-height:520px;gap:0;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .tg.imm .tg-stage{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;box-shadow:none}
 .tg.imm .tg-stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(transparent,rgba(0,0,0,.3));z-index:3;pointer-events:none}
@@ -1449,7 +1451,7 @@ button.iqchip{border:0;cursor:pointer;font:inherit;font-weight:800}
 .opts.pending{opacity:.35;pointer-events:none;filter:saturate(.4)}
 /* one screen: the game fills the window and never scrolls; long pages scroll inside their own panel */
 html.one,html.one body{height:100%;overflow:hidden}
-html.one #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+html.one :is(#app,.scene-out){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 html.one .strip{flex:none;padding:5px 16px;position:relative}
 html.one .strip .brand h1{font-size:1.05rem}
 html.one .main.game{flex:1;min-height:0;margin-top:8px;padding-bottom:88px;display:flex;flex-direction:column;width:100%;max-width:1400px;box-sizing:border-box}
@@ -2117,7 +2119,7 @@ body:has(.hphone) #savechip{left:auto;right:16px}   /* the phone sits bottom-lef
 @media (max-width:760px) and (min-height:501px){
 html.one .main.game{margin:0;padding:0 !important}
 html.one .hstage,html.one .town.street,html.one #panel{border-radius:0;border:0}
-html.one #app,html.one .wrap{padding-left:0;padding-right:0}
+html.one :is(#app,.scene-out),html.one .wrap{padding-left:0;padding-right:0}
 /* the top bar: money on one row, the day and the clock on the next */
 .hbar,html.one .hbar{flex-wrap:wrap;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 7px;justify-content:flex-start}
 .hb-time{display:contents}
@@ -2253,7 +2255,7 @@ html.one #panel:has(> .in-sheet.open) > .in-scene > .in-bar,html.one #panel:has(
    Wide but very short: one row on top, the buttons in a column by the right thumb, the scene in between. */
 @media (max-height:500px) and (orientation:landscape){
 :root{--sl:max(8px,env(safe-area-inset-left,0px));--sr:max(8px,env(safe-area-inset-right,0px));--rail:58px}
-html.one .main.game{margin:0;padding:0 !important}html.one #app,html.one .wrap{padding-left:0;padding-right:0}
+html.one .main.game{margin:0;padding:0 !important}html.one :is(#app,.scene-out),html.one .wrap{padding-left:0;padding-right:0}
 html.one .hstage,html.one .town.street,html.one #panel,html.one .tg,html.one #panel > .in-scene{border-radius:0;border:0}
 /* top bar */
 .hbar,html.one .hbar{flex-wrap:nowrap;gap:6px;padding:4px var(--sr) 4px var(--sl);min-height:0;align-items:center}
@@ -17392,6 +17394,31 @@ function animCarry(){
   animList((a, k) => { const at = was.get(k); seen.set(k, at ?? now); if (at != null && now > at) try { a.currentTime = now - at; } catch(e){} });
   SCENE.seen = seen;
 }
+// the town map as a camera: it moves in on the building you walk into, pulls back from it when you come out, and slides the way you travel
+const TOWN_MS = 520, isTown = k => /^town:/.test(k);
+const onPhone = () => { const T = UI.talk; return !!(T && (T.quick && !NPCS[T.npc].shop || NPCS[T.npc].self || T.npc === 'street')); };   // you're still standing in the street
+function townAim(place){   // where a building is on the map, as a transform-origin
+  const map = $('#app .town-scroll'); if (!map) return null; const R = map.getBoundingClientRect(); if (!R.width) return null;
+  const el = document.querySelector(`#app .bld[data-pl="${place}"]`) || $('#app #me'); if (!el) return '50% 60%';
+  const r = el.getBoundingClientRect(), at = (v, a, n) => clamp((v - a)/n*100, 0, 100).toFixed(1) + '%';
+  return at(r.left + r.width/2, R.left, R.width) + ' ' + at(r.top + r.height*.6, R.top, R.height);
+}
+const townSpot = () => UI.fshop ? 'shop' : UI.tab === 'life' && UI.scene !== 'town' && !UI.talk && !UI.air ? 'home' : UI.air ? 'air' : UI.mePos || 'home';
+function townMove(from, to){   // what the camera does for this change of screen, if anything; looked up while the old map is still there
+  if (isTown(from) && isTown(to)){ const sign = document.querySelector(`#app .bld[data-pl="sign-${to.slice(5)}"]`); if (!sign) return null;
+    const d = Number(sign.dataset.y) >= 880 ? [0, 1] : Number(sign.dataset.x) < 800 ? [-1, 0] : [1, 0];
+    return {slide:d}; }
+  if (isTown(from) && !onPhone() && !/^trip|^carcut/.test(to)){ const at = townAim(townSpot()); return at && {into:at}; }
+  if (isTown(to) && !/^talk:(mel|street)/.test(from)) return {out:true};
+  return null;
+}
+function townCam(mv, old){
+  const o = {duration:TOWN_MS, easing:'cubic-bezier(.4,0,.2,1)', fill:'both'}, was = old.querySelector('.town-scroll'), now = $('#app .town-scroll');
+  const go = (el, a, b, origin) => { if (!el) return; if (origin) el.style.transformOrigin = origin; const m = el.animate([{transform:a}, {transform:b}], o); m.onfinish = () => { m.cancel(); if (origin && el === now) el.style.transformOrigin = ''; }; };
+  if (mv.into) go(was, 'none', 'scale(1.7)', mv.into);
+  if (mv.out) go(now, 'scale(1.5)', 'none', townAim(UI.mePos || 'home') || '50% 60%');
+  if (mv.slide){ const [x, y] = mv.slide, t = f => `translate(${x*f}%,${y*f}%) scale(1.24)`; go(was, 'none', t(-12)); go(now, t(12), 'none'); }
+}
 function sceneLeave(){
   const [key, depth] = sceneKey(), was = SCENE.key, app = $('#app'); SCENE.key = [key, depth];
   if (was && was[0] === key){ const now = animNow(); animList((a, k) => { if (!SCENE.seen.has(k) && a.currentTime != null) SCENE.seen.set(k, now - a.currentTime); }); return null; }
@@ -17400,13 +17427,15 @@ function sceneLeave(){
   const old = app.cloneNode(true), a = app.querySelectorAll('*'), b = old.querySelectorAll('*'), scr = [];
   a.forEach((e, i) => { if (e.scrollLeft || e.scrollTop) scr.push([b[i], e.scrollLeft, e.scrollTop]); });   // a map stays where you'd slid it to
   for (const e of old.querySelectorAll('[data-act]')) e.dataset.act = '';   // it only looks like buttons: nothing can press the old screen
-  old.classList.add('scene-out', depth >= was[1] ? 'going-in' : 'going-out'); old.setAttribute('aria-hidden', 'true'); old.inert = true;
-  return {old, scr};
+  const move = townMove(was[0], key);
+  old.classList.add('scene-out', move ? 'travelling' : depth >= was[1] ? 'going-in' : 'going-out'); old.removeAttribute('id'); old.setAttribute('aria-hidden', 'true'); old.inert = true;
+  return {old, scr, move};
 }
 function sceneEnter(o){
   if (!o) return; if (SCENE.out) SCENE.out.remove(); SCENE.out = o.old; document.body.appendChild(o.old);
   for (const [e, x, y] of o.scr){ e.scrollLeft = x; e.scrollTop = y; }
-  setTimeout(() => { o.old.remove(); if (SCENE.out === o.old) SCENE.out = null; }, SCENE_MS);
+  if (o.move) townCam(o.move, o.old);
+  setTimeout(() => { o.old.remove(); if (SCENE.out === o.old) SCENE.out = null; }, o.move ? TOWN_MS - 20 : SCENE_MS);
 }
 /* flowBefore/flowAfter go around any redraw: something you close fades out instead of vanishing,
    stat bars slide to their new level, and the money at the top counts up or down to its new figure. */

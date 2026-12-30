@@ -96,7 +96,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .section+.section{border-top:1px solid var(--line);padding-top:20px}
-.grid2 > .section+.section{border-top:0;padding-top:0}
+.grid2 > .section+.section,.grid3 > .section+.section{border-top:0;padding-top:0}
 .modal .grid2{align-items:start}
 .grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .grid2.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
@@ -184,9 +184,11 @@ button.choice:hover{border-color:var(--accent)}
 .modal.wide{max-width:900px}.repbody{display:flex;flex-direction:column;gap:18px;min-width:0}
 .modal .lead{font-size:1.05rem;color:var(--ink-2);max-width:62ch}
 .modal-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.ev-t{font-family:var(--f-display);font-size:1.2em;line-height:1.25}.ev-rates{color:var(--muted);font-size:.84em}.vscene.ev .sc-say{max-height:36vh}
+.ev-t{font-family:var(--f-display);font-size:1.2em;line-height:1.25}.ev-car{position:absolute;z-index:1;left:56%;bottom:3%;width:40%}.ev-car svg{display:block;width:100% !important;max-width:none !important;max-height:none !important;height:auto !important;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}@media (max-width:760px) and (min-height:501px){.ev-car{left:34%;bottom:26%;width:64%}}.ev-rates{color:var(--muted);font-size:.84em}.vscene.ev .sc-say{max-height:36vh}
 .sc-paper{position:absolute;z-index:3;left:3%;top:15%;width:43%;max-height:80%;overflow:auto;box-sizing:border-box;background:#fffdf6;border:1px solid #d9d2bd;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:10px 18px;font-size:.88rem;scrollbar-width:thin;--surface:#fffdf6;--ink:#14231c;--ink-2:#34433b;--muted:#56645d;--line:#d9d2bd;--good:#17784a;--bad:#b63a27;color:var(--ink);animation:rise .3s ease-out}.sc-paper .slip{background:none;border:0;margin:0;padding:0}.sc-paper .ledger + .ledger{margin-top:12px}.sc-paper .ledger td:last-child{white-space:normal}
-.vscene.paper .sc-npc{left:78%;bottom:4%}.vscene.paper .sc-bub{right:3%;width:48%;top:5%}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before{left:58%}.vscene.paper .sc-says{left:48%;bottom:6%;max-width:24%}.vscene.paper .sc-say{min-height:3.4em}.ps-n{display:block;font-weight:800;color:var(--muted)}
+.vscene.paper .sc-npc{left:78%;bottom:4%}.vscene.ev.paper .sc-bub{right:3%;width:48%;top:5%}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before{left:58%}.vscene.paper .sc-says{left:48%;bottom:6%;max-width:24%}.vscene.paper .sc-say{min-height:3.4em}.sc-paper [data-act="consult-close"]{display:none}.vscene.wide .sc-paper{width:58%;top:14%;max-height:82%;padding:12px 20px}.vscene.ev.wide .sc-bub{width:34%}.vscene.wide .sc-npc{left:86%}.vscene.wide .sc-says{left:63.5%;max-width:20%}.vscene.wide .sc-bub::after,.vscene.wide .sc-bub::before{left:66%}
+.sc-paper .grid2{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.sc-paper [role=tablist]{position:sticky;top:-12px;z-index:2;background:#fffdf6;padding:6px 0;margin-bottom:6px;gap:6px}.sc-paper .ledger .ledger,.sc-paper .grid2 .ledger + .ledger{margin-top:0}.sc-paper .badges{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+@media (max-width:760px) and (min-height:620px){.vscene.paper.small .sc-npc{display:block !important;left:50% !important;bottom:22% !important;width:min(34vw,17dvh) !important;z-index:0}}.ls-h{margin:0 0 8px;font-size:1.05rem}.ls-notes{margin:0 0 10px;padding-left:18px;line-height:1.5}.ls-notes li{margin-bottom:8px}.ls-notes li.new{animation:rise .35s ease-out}.ps-n{display:block;font-weight:800;color:var(--muted)}
 .choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .notice{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
 .notice-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:6px}
@@ -1567,7 +1569,7 @@ html.one .vscene{max-width:min(1000px,calc(50vh*960/450),100%)}
 .hb-next{display:flex;gap:10px;font-size:.8rem;opacity:.9;white-space:nowrap}
 .haway .btn{margin-top:6px;pointer-events:auto}
 @media (max-width:900px){.haway{width:max-content;max-width:min(300px,86%);box-sizing:border-box}}
-@media (max-width:760px){.haway{top:54%}}@media (max-height:500px){.hshift{display:none}.haway{top:auto;bottom:8px;left:calc(50% + 74px);transform:translateX(-50%);padding:6px 12px}}
+@media (max-width:760px){.haway{top:54%}}@media (max-height:500px){.hshift{display:none}.hstage[data-state="work"] .hpaused,.hstage[data-state="commute"] .hpaused{display:none}.haway{top:auto;bottom:8px;left:calc(50% + 74px);transform:translateX(-50%);padding:6px 12px}}
 .hlunch{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px;pointer-events:auto;max-width:330px;text-align:center}
 .hlunch small{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:.68rem}
 .hlunch .seg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
@@ -1978,6 +1980,7 @@ body:has(.hphone) #savechip{left:auto;right:16px}   /* the phone sits bottom-lef
 @keyframes angelpulse{0%,100%{box-shadow:0 0 0 0 rgba(230,196,90,.6)}50%{box-shadow:0 0 0 7px rgba(230,196,90,0)}}
 .angel-pop{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:min(760px,70%);z-index:7;display:flex;gap:8px;align-items:flex-start;animation:angelin .45s cubic-bezier(.2,.9,.3,1.2) both}
 .angel-pop .pen{width:clamp(90px,13%,150px);margin-top:-2%;flex:none;animation:angelfloat 2.8s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.sc-penny{position:absolute;left:35%;bottom:34%;width:11%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}.sc-penny svg{display:block;width:100%;height:auto;animation:angelfloat 2.8s ease-in-out infinite}
 .angel-pop .pw{transform-origin:45px 66px;animation:angelflap 1.4s ease-in-out infinite}
 .angel-bub{position:relative;flex:1;background:#fffdf3;border:2px solid #e6c45a;border-radius:18px;padding:10px 34px 10px 14px;box-shadow:0 6px 0 rgba(0,0,0,.1);font-size:clamp(.74rem,1.55cqh,.9rem);line-height:1.4}
 .angel-bub p{margin:4px 0}.angel-bub ul{margin:4px 0;padding-left:18px}.angel-bub li{margin:3px 0}
@@ -2069,7 +2072,7 @@ body:has(.hphone) #savechip{left:auto;right:16px}   /* the phone sits bottom-lef
 @keyframes angelin{from{opacity:0;transform:translate(-50%,-30px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes angelfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes angelflap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.88)}}
-@media (prefers-reduced-motion:reduce){.angel-pop,.angel-pop .pen,.angel-pop .pw,.angel-ask.new{animation:none}}
+@media (prefers-reduced-motion:reduce){.angel-pop,.angel-pop .pen,.angel-pop .pw,.angel-ask.new,.sc-penny svg{animation:none}}
 
 .sc-reply{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;background:none;color:var(--ink);border:0;border-radius:12px;padding:7px 12px 7px 30px;font:inherit;font-size:clamp(.76rem,1.15vw,.95rem);font-weight:600;line-height:1.3;cursor:pointer;transition:background .12s}
 .sc-reply::before{content:'›';position:absolute;left:12px;top:6px;font-weight:800;color:var(--muted);transition:transform .12s,color .12s}
@@ -2262,7 +2265,7 @@ html.one #panel:has(> .in-sheet.open) > .in-scene > .in-bar,html.one #panel:has(
 .vscene .sc-bub,.vscene .sc-bub.think,.vscene .sc-bub.call,.vscene .sc-bub.aim{order:2;position:relative;left:auto !important;right:auto !important;top:auto !important;width:100% !important;flex:none;box-sizing:border-box;font-size:.95rem}
 .vscene .sc-say{max-height:24dvh}
 .vscene .sc-bub:not(.think)::after,.vscene .sc-bub:not(.think)::before{left:72% !important}
-.vscene .sc-paper{order:3;position:relative;left:auto;top:auto;width:100%;max-height:none;flex:0 1 auto;min-height:0;font-size:.88rem;padding:10px 14px}.vscene.paper .sc-npc{display:none}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before,.vscene.paper .sc-says::before,.vscene.paper .sc-says::after{display:none}
+.vscene.paper .sc-says{flex:none !important}.sc-paper .repbody > .grid2:first-child{grid-template-columns:1fr 1fr}.vscene.ev.paper .sc-paper{order:3;position:relative;left:auto;top:auto;width:100%;max-height:none;flex:0 1 auto;min-height:0;font-size:.88rem;padding:10px 14px}.vscene.paper .sc-npc{display:none}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before,.vscene.paper .sc-says::before,.vscene.paper .sc-says::after{display:none}
 .vscene .sc-bub.think::after{left:46%}.vscene .sc-bub.think::before{display:none}
 .vscene .sc-says{order:4;position:relative;left:auto !important;right:auto !important;bottom:auto !important;top:auto !important;margin-top:auto;width:100%;max-width:none !important;max-height:44dvh !important;box-sizing:border-box;flex:0 1 auto;min-height:0}
 .vscene .sc-says::before,.vscene .sc-says::after,.og .o-says::before,.og .o-says::after{left:var(--rt,22%);right:auto;top:-15px;bottom:auto;border:14px solid transparent;border-bottom-color:var(--ink);border-top:0}
@@ -2272,7 +2275,7 @@ html.one #panel:has(> .in-sheet.open) > .in-scene > .in-bar,html.one #panel:has(
 .vscene .sc-me,.vscene .sc-npc,.vscene .sc-with{width:min(34vw,17dvh) !important;bottom:22% !important}
 .vscene .sc-me{left:24% !important}.vscene .sc-npc{left:74% !important}
 .vscene .sc-me.solo{left:50% !important}.vscene .sc-stage:has(.sc-with) .sc-me.solo{left:76% !important}
-.vscene .sc-with{left:44% !important}.vscene .sc-with ~ .sc-with{left:15% !important}.vscene .sc-with ~ .sc-with ~ .sc-with{left:60% !important;z-index:0}
+.vscene .sc-penny{left:20%;bottom:36%;width:min(24vw,12dvh)}.vscene .sc-with{left:44% !important}.vscene .sc-with ~ .sc-with{left:15% !important}.vscene .sc-with ~ .sc-with ~ .sc-with{left:60% !important;z-index:0}
 .vscene .sc-app{width:26vw !important;bottom:46% !important}
 .vscene .sc-call{left:74%;width:min(36vw,19dvh);bottom:36%}
 .vscene .sc-extra{display:none}
@@ -2368,7 +2371,7 @@ html.one #panel:has(> .in-sheet.open) > .in-scene > .in-bar{visibility:hidden}
 .vscene:has(.sc-bub.aim):not(.flip) .sc-says{left:auto !important;right:var(--sr) !important}.vscene.flip:has(.sc-bub.aim) .sc-says{right:auto !important;left:var(--sl) !important}   /* a visitor's bubble points at them, so your replies move to the edge */
 .vscene .sc-who small{display:none}
 .vscene.ev .sc-bub.think{left:var(--sl) !important;top:52px !important;width:52% !important;box-sizing:border-box}.vscene.ev .sc-say{max-height:calc(100dvh - 78px);padding:8px 12px;font-size:.84rem;line-height:1.35}.vscene.ev .sc-says{left:auto !important;right:var(--sr) !important;width:42%;max-height:calc(100dvh - 16px) !important}.vscene.ev .sc-me{left:46% !important}.vscene.ev .sc-bub::after,.vscene.ev .sc-says::before,.vscene.ev .sc-says::after{display:none}
-.vscene.paper .sc-paper{left:var(--sl);top:46px;width:46%;max-height:calc(100dvh - 54px);font-size:.82rem;padding:8px 12px}.vscene.paper .sc-npc{display:none}.vscene.paper .sc-bub{right:var(--sr);width:48%;top:8px}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before{display:none}
+.vscene.paper .sc-paper{left:var(--sl);top:46px;width:46%;max-height:calc(100dvh - 54px);font-size:.82rem;padding:8px 12px}.vscene.wide .sc-paper{width:56%;max-height:calc(100dvh - 54px)}.vscene.paper .sc-npc{display:none}.vscene.wide .sc-says{width:36%;max-width:none !important}.vscene.ev.paper .sc-bub{right:var(--sr);width:48%;top:8px}.vscene.ev.paper.wide .sc-bub{width:38%}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before{display:none}
 .vscene .sc-app{max-width:22vw}.sc-reply{padding-top:7px;padding-bottom:7px;font-size:.86rem}
 .og .o-stage{width:100vw !important;height:100dvh;aspect-ratio:auto}
 .ob-top{top:6px;left:var(--sl);padding:4px 10px;font-size:.78rem}
@@ -3192,6 +3195,17 @@ const QUIZ = [
   {q:'You redraw $20,000 from your home loan for a holiday. The interest on it is:', o:['Deductible','Not deductible','Deductible if you book it online'], a:1, why:'The ATO looks at what borrowed money is used for. A holiday is private, so no deduction.'},
   {q:'Rebalancing a portfolio by adjusting new contributions, instead of selling, avoids:', o:['Market risk','Capital gains tax and brokerage','Dividends'], a:1, why:'Nothing is sold, so no gain is realised and no trading fees are paid.'},
 ];
+// the lesson Penny offers after each quiz question, in the same order as QUIZ
+const QUIZ_LESSON = ['Tax brackets 2026–27', 'Extra repayments, redraw and offset', 'HELP debts', 'Car insurance', 'Capital gains tax', 'Car insurance', 'LVR and LMI', 'Extra repayments, redraw and offset',
+  'Rental yield', 'Bank vs shares', 'Deductions need receipts', 'Emergency fund', 'Medicare levy surcharge', 'Negative gearing', 'Extra repayments, redraw and offset', 'Rebalancing'];
+// the matching lesson first; once you know it, another on the same topic, then any you haven't done (so quizzes lead to all of them)
+function quizLesson(s, q){
+  const m = Math.max(0, LESSONS.findIndex(l => l[1] === QUIZ_LESSON[q])), done = s.learned || [], open = i => !done.includes(i);
+  if (open(m)) return m;
+  const same = LESSONS.findIndex((l, i) => l[0] === LESSONS[m][0] && open(i)); if (same >= 0) return same;
+  const any = LESSONS.findIndex((l, i) => open(i)); return any >= 0 ? any : m;
+}
+const lessonWho = i => nv(NPCS[TEACH[LESSONS[i][0]] || 'adv'].short) || nv(NPCS[TEACH[LESSONS[i][0]] || 'adv'].name);
 function factFor(s, offset=0){ const order = s.factOrder || FACTS.map((_,i)=>i); const f = FACTS[order[(s.year - 1 + offset) % order.length]]; return typeof f === 'function' ? f(s) : f; }
 
 /* ================= helpers ================= */
@@ -3420,7 +3434,7 @@ function newGame(key){
   drawMarket(S, true);
   S.history.push(snapshot(S));
   lifeInit(S);
-  UI.tab = 'life'; UI.modalStep = 0; UI.consult = null; UI.talk = null; UI.cele = []; UI.lender = 'bank'; UI.settled = null;
+  UI.tab = 'life'; UI.modalStep = 0; UI.consult = null; UI.lesson = null; UI.talk = null; UI.cele = []; UI.lender = 'bank'; UI.settled = null;
   save(); render();
 }
 const tagOk = (l, tag) => !tag || (tag === 'b' ? !!l.b : !l.b);
@@ -6231,13 +6245,17 @@ const NPCS = {
         const hustle = Math.round((s.stage ? 900 : 1500)*s.cpi/50)*50;
         return [
           {id:'rest', label:'Rest and recharge', sub:'Sleep in, cook, see nobody', tag:'+45 energy', cost:{month:1}, run:() => { lifeGain({energy:45, happy:1}, 'Took a month to rest'); return {say:'Long sleep-ins and slow mornings. You feel human again.'}; }},
-          {id:'study', label:'Study personal finance', sub:'Answer a quiz question for Money IQ', cost:{month:1, energy:10}, run:(s, T) => { tick('study'); T.q = Math.floor(Math.random()*QUIZ.length); T.order = [0,1,2]; return {say:`<b>Quiz:</b> ${QUIZ[T.q].q}`, node:'quiz', mood:'neutral'}; }},
+          {id:'study', label:'Study personal finance', sub:'Penny quizzes you, then you can take a lesson', cost:{month:1, energy:10}, run:(s, T) => { tick('study'); T.q = Math.floor(Math.random()*QUIZ.length); T.order = [0,1,2]; return {say:`<b>Penny:</b> Quiz time! ${QUIZ[T.q].q}`, node:'quiz', mood:'neutral'}; }},
           {id:'hustle', label:s.doc ? 'Write exam questions for a med-ed website' : s.stage ? 'Tutor high-schoolers in chemistry' : 'Freelance on the side', sub:'Declared as side income, so set aside some for tax', tag:'+' + money(hustle), cost:{month:1, energy:25}, run:s => { s.yx.side += hustle; lifeGain({money:hustle, happy:-1}, `Side hustle (+${money(hustle)})`); return {say:`Done. ${money(hustle)} landed in your account. No tax was withheld, so it'll show up on your tax return.`}; }},
           {id:'cook', label:'Meal prep for the month', sub:'Healthy, and cheaper than takeaway', tag:'+' + money(Math.round(120*s.cpi)), cost:{month:1, energy:5}, run:s => { lifeGain({energy:15, money:Math.round(120*s.cpi)}, 'Meal prepped all month'); return {say:'A Tupperware army fills the fridge. You saved a bundle on takeaway.'}; }},
           {id:'look', label:'Try a new look', sub:'Free', run:s => { s.life.look = Object.assign(randLook(), {female:anFem(s.life.look), pants:s.life.look.pants}); return {say:'New look, who dis?', mood:'wow'}; }},
         ];
       },
-      quiz:(s, T) => QUIZ[T.q].o.map((o, i) => ({label:o, run:() => { const q = QUIZ[T.q]; if (i === q.a){ lifeGain({iq:30, happy:1}, 'Aced a money quiz'); return {say:`Correct! ${q.why}`, mood:'wow'}; } lifeGain({iq:10}, 'Learned something from a money quiz'); return {say:`Not quite. The answer is "${q.o[q.a]}". ${q.why}`, mood:'neutral'}; }})),
+      quiz:(s, T) => QUIZ[T.q].o.map((o, i) => ({label:o, run:() => { const q = QUIZ[T.q]; if (i === q.a){ lifeGain({iq:30, happy:1}, 'Aced a money quiz'); return {say:`<b>Penny:</b> Correct! ${q.why}`, node:'taught', mood:'wow'}; } lifeGain({iq:10}, 'Learned something from a money quiz'); return {say:`<b>Penny:</b> Not quite. The answer is "${q.o[q.a]}". ${q.why}`, node:'taught', mood:'neutral'}; }})),
+      // after the quiz Penny offers a short lesson from whoever in town knows the topic
+      taught:(s, T) => { const i = quizLesson(s, T.q), again = (s.learned || []).includes(i); return [
+        {label:`Teach me: ${LESSONS[i][1]}`, sub:`With ${lessonWho(i)}${again ? ' · a refresher' : ` · +${LESSON_IQ} Money IQ`}`, run:() => { UI.lesson = {i, step:0}; return {say:'<b>Penny:</b> Come back for another quiz whenever you like.', mood:'happy'}; }},
+        {label:'That\'s enough for today', run:() => ({say:'<b>Penny:</b> Good work. Little and often is how it sticks.', mood:'happy'})}]; },
     }},
 
   boss:{short:s => s.stage ? 'Dave' : s.doc ? (s.doc.sup ? s.doc.sup.short : 'Dr Okafor') : 'Sam', name:s => s.stage ? 'Dave Kowalski' : s.doc ? (s.doc.sup ? s.doc.sup.name : 'Dr Helen Okafor') : 'Sam Whitlock',
@@ -9451,7 +9469,7 @@ function modalTalk(){
       </div>
       <div class="sc-me${self ? ' solo' : ''}${enter}" style="${meStyle}">${fullBody(L.look, myMood)}${call ? '<span class="sc-phone" aria-hidden="true">📱</span>' : ''}</div>
       ${self && T.arc ? sceneCast(S, T).map((c, j) => `<div class="sc-with${enter}" style="left:${36 - j*12}%" title="${c.name}">${fullBody(c.look, T.mood || 'happy', c.pants ? {pants:c.pants} : {})}</div>`).join('') : ''}
-      ${talkExtra(T, call, visit, here, self)}${npcEl}
+      ${self && (T.node === 'quiz' || T.node === 'taught') ? `<div class="sc-penny" title="Penny">${PENNY_SVG}</div>` : ''}${talkExtra(T, call, visit, here, self)}${npcEl}
       <div class="sc-bub${self ? ' think' : call ? ' call' : ''}${npcAim ? ' aim' : ''}"${npcAim ? ` style="${npcAim}"` : ''}><div class="sc-say" id="say" data-act="talkskip" aria-live="polite">${T.say}</div><div class="sc-next" id="saynext" hidden><button class="sc-prev" id="sayprev" data-act="talkprev" aria-label="Previous line" hidden>‹</button><span id="saycount"></span><button class="sc-skip" id="sayskip" data-act="talkall" title="Skip to the last line">Skip ⏭</button><span class="sc-taphint" id="saytap">tap ▼</span></div></div>
       <div class="opts sc-says" id="talkopts" style="${saysPos}" aria-label="What you say"><span class="sc-says-h">${self ? '💭 I could…' : '💬 You say…'}${pennyBtn(talkChoices())}</span><div class="sc-says-in">${opts}</div></div>
     </div></div></div>`;
@@ -10018,12 +10036,12 @@ function paySlipTips(s){
 // paperwork in a scene: the paper on one side, and someone you know talking you through it (payslip, settlement day)
 function paperScene(o){
   const here = talkHere(S), bg = o.kind ? sceneBg(o.kind, S, '#1b6a55', o.sign || '', {}) : here.room ? `<div class="sc-room"${here.sky ? ` style="background:${here.sky}"` : ''}>${here.room}</div>` : sceneBg(here.kind, S, '#1b6a55', here.sign, {});
-  return `<div class="talk-scrim scene-scrim"><div class="vscene ev paper" role="dialog" aria-modal="true" aria-label="${o.title}"><div class="sc-stage">${bg}
+  return `<div class="talk-scrim scene-scrim"><div class="vscene ev paper${o.wide ? ' wide' : ''}${o.small ? ' small' : ''}" role="dialog" aria-modal="true" aria-label="${o.title}"><div class="sc-stage">${bg}
     <div class="sc-top"><span class="sc-place sc-who"><small>${o.eyebrow}</small><b>${o.title}</b></span></div>
-    <div class="sc-paper">${o.paper}</div>
-    <div class="sc-npc">${fullBody(o.look, 'happy')}</div>
+    <div class="sc-paper"${o.rep != null ? ` data-rep="${o.rep}" data-step="${o.step || 0}"` : ''}>${o.paper}</div>
+    <div class="sc-npc">${fullBody(o.look, o.mood || 'happy')}</div>
     <div class="sc-bub bk-think" data-k="${o.k}"><div class="sc-say" aria-live="polite">${o.say}</div></div>
-    <div class="opts sc-says reveal" data-k="${o.k}" aria-label="What you say"><span class="sc-says-h">💬 You say…</span><div class="sc-says-in"><button class="sc-reply key" data-act="${o.act}"><span class="l"><span>${o.reply}</span></span></button></div></div>
+    <div class="opts sc-says reveal" data-k="${o.k}" aria-label="What you say"><span class="sc-says-h">💬 You say…</span><div class="sc-says-in">${(o.replies || [[o.act, o.reply]]).map(([act, label, i, k]) => `<button class="sc-reply key" data-act="${act}"${i != null ? ` data-i="${i}"` : ''}${k != null ? ` data-k="${k}"` : ''}><span class="l"><span>${label}</span></span></button>`).join('')}</div></div>
   </div></div></div>`;
 }
 function payslipModal(){
@@ -12295,9 +12313,11 @@ function sceneBg(kind, s, col = '#1b6a55', sign = '', o = {}){
       ${tag ? `<line x1="115" y1="-2" x2="115" y2="6" stroke="#666"/><rect x="88" y="6" width="54" height="13" rx="2" fill="#fff" stroke="#e1d4cc"/><text x="115" y="15.5" font-size="8.5" font-weight="800" text-anchor="middle" fill="#b63a27" font-family="sans-serif">${tag}</text>` : ''}</g>`;
   };
   const K = {
-    petshop:() => wallFill('#e3f3ef') + ceiling('#f7fbfa', 22) + skirting(330, '#2a9d8f', 12) + `<rect y="330" width="960" height="90" fill="#d9c6a5"/>${Array.from({length:12}, (_, i) => `<line x1="${i*90}" y1="330" x2="${i*90 - 50}" y2="420" stroke="#bda57f" stroke-width="2"/>`).join('')}
+    petshop:() => wallFill('#d8eee8') + ceiling('#f7fbfa', 22) + `<rect y="236" width="960" height="94" fill="#c3e2d9"/>` + panels(236, 330, '#c3e2d9', 80) + rail(236, '#2a9d8f') + skirting(330, '#2a9d8f', 12) + floorP(330, '#dccaa8', '#a98f66', 'tiles', 48) + shadow(190, 336, 160, 6, .25) + shadow(574, 338, 180, 6, .25) + shadow(800, 336, 56, 6, .25) + [500, 670].map(x => glow(x, 150, 120, '#8fdcf5', .35, 80)).join('') + `
+      <rect x="430" y="40" width="300" height="42" rx="6" fill="#2a9d8f"/><rect x="430" y="40" width="300" height="42" rx="6" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><text x="595" y="68" font-size="21" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">Paws &amp; Claws</text>${[452, 708].map(x => `<g fill="#f2c14e"><ellipse cx="${x}" cy="65" rx="7" ry="6"/><circle cx="${x - 8}" cy="57" r="3"/><circle cx="${x - 3}" cy="52" r="3"/><circle cx="${x + 3}" cy="52" r="3"/><circle cx="${x + 8}" cy="57" r="3"/></g>`).join('')}
+      <rect x="40" y="260" width="300" height="72" fill="#8a6340"/><path d="M140 260 v72 M240 260 v72" stroke="#6b4a2e" stroke-width="3"/>${[[56, '#e07a3a', 'DOG'], [156, '#2a78d6', 'CAT'], [256, '#3f9a5c', 'HAY']].map(([x, c, t]) => `<path d="M${x} 326 q-5 -26 3 -50 h58 q8 24 3 50z" fill="${c}"/><rect x="${x + 10}" y="290" width="44" height="20" rx="3" fill="#fff"/><text x="${x + 32}" y="305" font-size="13" font-weight="800" fill="${c}" text-anchor="middle" font-family="sans-serif">${t}</text>`).join('')}
       <rect x="40" y="60" width="300" height="200" fill="#c9a77a"/>${[0, 1, 2].map(r => `<rect x="40" y="${120 + r*70}" width="300" height="8" fill="#8a6340"/>` + Array.from({length:6}, (_, j) => `<rect x="${52 + j*48}" y="${80 + r*70}" width="36" height="40" rx="4" fill="${['#e04848', '#2a78d6', '#f2c14e', '#3f9a5c', '#e07a3a', '#9b6bd6'][(j + r) % 6]}"/><circle cx="${70 + j*48}" cy="${98 + r*70}" r="7" fill="#fff" opacity=".8"/>`).join('')).join('')}
-      ${[0, 1].map(i => `<g transform="translate(${420 + i*170},110)"><rect x="0" y="0" width="150" height="96" rx="4" fill="#2b2b2b"/><rect x="6" y="6" width="138" height="84" fill="#6fc3e8"/><rect x="6" y="6" width="138" height="14" fill="#9fdcf5"/><path d="M6 90 q30 -12 60 0 t78 0 V90Z" fill="#e8d29b"/><path d="M30 88 q4 -30 -4 -50 M40 88 q-2 -24 8 -40" stroke="#3f9a5c" stroke-width="4" fill="none"/>${[[60, 44, '#f28c28'], [100, 60, '#f2c14e'], [120, 34, '#e04848']].map(([x, y, c], j) => `<g class="fx-bob" style="animation-delay:-${i + j*.7}s"><path d="M${x} ${y} q10 -8 20 0 q-10 8 -20 0z M${x} ${y} l-8 -6 v12z" fill="${c}"/></g>`).join('')}<circle cx="80" cy="30" r="3" fill="#fff" opacity=".7" class="fx-bob"/><rect x="-6" y="96" width="162" height="70" fill="#8a6340"/></g>`).join('')}
+      ${[0, 1].map(i => `<g transform="translate(${420 + i*170},110)"><rect x="0" y="0" width="150" height="96" rx="4" fill="#2b2b2b"/><rect x="6" y="6" width="138" height="84" fill="#6fc3e8"/><rect x="6" y="6" width="138" height="14" fill="#9fdcf5"/><path d="M6 90 q30 -12 60 0 t78 0 V90Z" fill="#e8d29b"/><path d="M30 88 q4 -30 -4 -50 M40 88 q-2 -24 8 -40" stroke="#3f9a5c" stroke-width="4" fill="none"/>${[[60, 44, '#f28c28'], [100, 60, '#f2c14e'], [120, 34, '#e04848']].map(([x, y, c], j) => `<g class="fx-bob" style="animation-delay:-${i + j*.7}s"><path d="M${x} ${y} q10 -8 20 0 q-10 8 -20 0z M${x} ${y} l-8 -6 v12z" fill="${c}"/></g>`).join('')}<circle cx="80" cy="30" r="3" fill="#fff" opacity=".7" class="fx-bob"/><rect x="-6" y="96" width="162" height="126" fill="#8a6340"/><rect x="-6" y="96" width="162" height="5" fill="#fff" opacity=".18"/><path d="M75 106 v110" stroke="#6b4a2e" stroke-width="3"/><circle cx="67" cy="160" r="3" fill="#f2c14e"/><circle cx="83" cy="160" r="3" fill="#f2c14e"/></g>`).join('')}
       <g transform="translate(800,330)"><rect x="-6" y="-190" width="12" height="190" fill="#c9a77a"/><rect x="-50" y="-120" width="100" height="14" rx="6" fill="#b5856a"/><rect x="-40" y="-200" width="80" height="14" rx="6" fill="#b5856a"/><path d="M-10 -214 q-4 -18 6 -20 l6 8 l6 -8 q10 2 6 20 q-12 6 -24 0z" fill="#6b6b6b"/><circle cx="-4" cy="-222" r="1.6" fill="#f2c14e"/><circle cx="6" cy="-222" r="1.6" fill="#f2c14e"/><path class="htail" d="M14 -210 q16 -4 12 -24" stroke="#6b6b6b" stroke-width="4" fill="none"/></g>
       <g transform="translate(900,40)"><line x1="0" y1="0" x2="0" y2="40" stroke="#555"/><path d="M-36 120 V70 Q0 30 36 70 V120Z" fill="none" stroke="#c9a43b" stroke-width="3"/>${[-24, -12, 0, 12, 24].map(x => `<line x1="${x}" y1="${x === 0 ? 50 : 58}" x2="${x}" y2="120" stroke="#c9a43b" stroke-width="1.5"/>`).join('')}<line x1="-30" y1="100" x2="30" y2="100" stroke="#8a6340" stroke-width="3"/><g class="fx-bob"><ellipse cx="0" cy="90" rx="9" ry="11" fill="#5fc25f"/><circle cx="0" cy="80" r="6" fill="#f2e35a"/><circle cx="2" cy="79" r="1.5" fill="#222"/></g></g>`,
     pub:() => wallFill('#4a2f1f') + `<rect y="210" width="960" height="120" fill="#5b3a26"/>${panels(210, 330, '#5b3a26', 64)}` + rail(210, '#7a5532') + skirting(330, '#2e1c12', 10)
@@ -12426,15 +12446,38 @@ function sceneBg(kind, s, col = '#1b6a55', sign = '', o = {}){
       + `${shadow(825, 268, 104, 9, .4)}<rect x="736" y="138" width="178" height="60" rx="18" fill="#6c9574"/><rect x="736" y="138" width="178" height="14" rx="10" fill="#fff" opacity=".12"/><rect x="744" y="186" width="81" height="36" rx="10" fill="#7fa987"/><rect x="826" y="186" width="81" height="36" rx="10" fill="#7fa987"/><rect x="746" y="188" width="77" height="6" rx="3" fill="#fff" opacity=".18"/><rect x="828" y="188" width="77" height="6" rx="3" fill="#fff" opacity=".18"/><rect x="726" y="166" width="26" height="80" rx="11" fill="#628a6a"/><rect x="898" y="166" width="26" height="80" rx="11" fill="#628a6a"/><rect x="740" y="216" width="170" height="32" rx="6" fill="#577d5f"/><rect x="752" y="246" width="8" height="18" fill="#3c3026"/><rect x="890" y="246" width="8" height="18" fill="#3c3026"/><rect x="758" y="158" width="34" height="30" rx="8" fill="#f2c94c" transform="rotate(-10 775 173)"/><rect x="860" y="160" width="32" height="28" rx="8" fill="#f4f1ea" transform="rotate(8 876 174)"/>`
       + plant(300, 330, 1.2)
       + `${shadow(122, 362, 40, 5, .35)}<path d="M90 360 L120 250 L150 360" fill="#fff" stroke="#3c4a44" stroke-width="3"/><rect x="88" y="268" width="64" height="40" rx="2" fill="${col}"/><rect x="88" y="268" width="64" height="8" fill="#fff" opacity=".15"/><text x="120" y="285" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">OPEN</text><text x="120" y="300" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">HOME</text>`,
-    home:() => { const H = houseLook(s), F = furnOf(s); return `<rect width="960" height="420" fill="${H.wall}"/>${win(80, 60, 260, 190)}${frame(420, 80, 110, 80, H.rug)}${clock(600, 110)}
-      ${sceneKitchen(F.coffee, night || eve)}
-      ${F.plants ? plant(380, 330, 0.9) : ''}${night || eve ? `<rect x="40" y="250" width="8" height="80" fill="#3c4a44"/><path d="M24 250 L64 250 L56 222 L32 222Z" fill="#f7ebc2"/><ellipse cx="44" cy="250" rx="80" ry="40" fill="#ffd27a" opacity=".15"/>` : ''}
-      <rect y="330" width="960" height="90" fill="${H.floor}"/>${planks(330, shade(H.floor, -0.2))}
-      <rect x="420" y="268" width="200" height="12" rx="4" fill="#a8794e"/><rect x="434" y="280" width="10" height="60" fill="#6b4a2e"/><rect x="596" y="280" width="10" height="60" fill="#6b4a2e"/><rect x="480" y="236" width="70" height="34" rx="3" fill="#2b2b2b"/><rect x="485" y="240" width="60" height="24" fill="${night ? '#7fb6ff' : '#3c6aa8'}"/>`; },
-    street:() => `<rect width="960" height="420" fill="${sky}"/><circle cx="860" cy="60" r="26" fill="${sun}"/>
-      ${[[0,'#e9c46a','NEWSAGENCY'],[240,'#9fc3ad','PHARMACY'],[480,'#f4a6b8','CAFÉ'],[720,'#a8c5e8','BAKERY']].map(([x, c, t]) => `<rect x="${x}" y="80" width="240" height="250" fill="${c}"/><rect x="${x}" y="80" width="240" height="40" fill="${shade(c, -0.25)}"/><text x="${x + 120}" y="108" font-size="18" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">${t}</text><rect x="${x + 30}" y="150" width="180" height="120" fill="${night ? '#ffe9a8' : '#dff1fb'}" opacity=".85"/>${Array.from({length:8}, (_, i) => `<path d="M${x + i*30} 120 h30 v14 q-15 10 -30 0z" fill="${i % 2 ? '#fff' : shade(c, -0.15)}"/>`).join('')}`).join('')}
-      <rect y="330" width="960" height="40" fill="#cfc8bb"/><rect y="370" width="960" height="50" fill="#4a4f52"/><rect y="368" width="960" height="4" fill="#9a958a"/>
-      <rect x="420" y="150" width="8" height="200" fill="#3c4a44"/><path d="M412 150 h24 l-6 -14 h-12z" fill="#3c4a44"/><circle cx="424" cy="160" r="8" fill="${night ? '#ffd27a' : '#e7e1d1'}"/>`,
+    home:() => { const H = houseLook(s), F = furnOf(s), lit = night || eve, cur = shade(H.rug, .12), sofa = H.rug === '#7a9e8c' ? '#5b7f95' : '#7a9e8c', sd = shade(sofa, -.2);   // your walls, floor and rug; curtains, a sofa, a sideboard and your laptop on the table
+      const cushion = (x, c) => `<rect x="${x}" y="262" width="38" height="34" rx="8" fill="${c}" transform="rotate(${x < 200 ? -8 : 8} ${x + 19} 279)"/>`;
+      return `${wallFill(H.wall)}${ceiling('#fbf8f2', 16)}${skirting(330, '#f7f2e8', 14)}${win(80, 60, 260, 170)}
+      <rect x="52" y="46" width="316" height="6" rx="3" fill="#6b4a2e"/><circle cx="52" cy="49" r="6" fill="#6b4a2e"/><circle cx="368" cy="49" r="6" fill="#6b4a2e"/>${[[58, 1], [362, -1]].map(([x, d]) => `<path d="M${x} 52 h${44*d} q${-6*d} 90 ${-14*d} 190 h${-34*d} q${8*d} -100 ${4*d} -190z" fill="${cur}"/>${[12, 24, 34].map(k => `<path d="M${x + k*d} 54 q${-3*d} 90 ${-7*d} 186" stroke="${shade(cur, -.16)}" stroke-width="2" fill="none"/>`).join('')}`).join('')}
+      ${frame(420, 72, 104, 78, H.rug)}<rect x="540" y="100" width="44" height="54" fill="#fff" stroke="#8a6a48" stroke-width="4"/><circle cx="562" cy="122" r="9" fill="${sofa}"/><path d="M546 148 l12 -14 l8 8 l6 -6 l8 12z" fill="${sd}"/>${clock(630, 104)}
+      <rect y="330" width="960" height="90" fill="${H.floor}"/>${floorP(330, H.floor, shade(H.floor, -.25))}
+      ${sceneKitchen(F.coffee, lit)}
+      ${lit ? '' : `<polygon points="110,334 330,334 420,420 130,420" fill="#fff3c9" opacity=".22"/>`}
+      <ellipse cx="400" cy="384" rx="270" ry="26" fill="${shade(H.rug, -.12)}"/><ellipse cx="400" cy="382" rx="262" ry="23" fill="${H.rug}"/><ellipse cx="400" cy="382" rx="222" ry="17" fill="none" stroke="#fff" stroke-width="2.5" opacity=".45"/>
+      ${shadow(215, 348, 130, 8)}<rect x="96" y="334" width="10" height="14" fill="#5a4030"/><rect x="324" y="334" width="10" height="14" fill="#5a4030"/><rect x="100" y="246" width="230" height="70" rx="14" fill="${sofa}"/><path d="M215 250 v50" stroke="${sd}" stroke-width="2.5"/><rect x="100" y="296" width="230" height="40" rx="8" fill="${shade(sofa, .1)}"/><path d="M215 298 v24 M106 322 h218" stroke="${sd}" stroke-width="2.5"/><rect x="82" y="270" width="32" height="68" rx="12" fill="${sd}"/><rect x="316" y="270" width="32" height="68" rx="12" fill="${sd}"/>${cushion(124, '#f2c14e')}${cushion(268, H.rug)}
+      ${F.plants ? plant(384, 344, 0.95) : ''}<rect x="40" y="196" width="6" height="146" fill="#3c4a44"/><ellipse cx="43" cy="343" rx="18" ry="4" fill="#3c4a44"/><path d="M18 200 L68 200 L58 164 L28 164Z" fill="${lit ? '#ffe9a8' : '#f3ead2'}"/>${lit ? glow(43, 200, 110, '#ffd27a', .5, 90) : ''}
+      ${shadow(520, 344, 104, 6, .24)}<rect x="420" y="268" width="200" height="11" rx="4" fill="#a8794e"/><rect x="420" y="268" width="200" height="3" rx="1.5" fill="#fff" opacity=".25"/><rect x="430" y="279" width="180" height="9" fill="#8a6340"/><rect x="434" y="279" width="10" height="64" fill="#6b4a2e"/><rect x="596" y="279" width="10" height="64" fill="#6b4a2e"/><rect x="480" y="230" width="70" height="38" rx="3" fill="#2b2b2b"/><rect x="485" y="234" width="60" height="29" fill="${night ? '#7fb6ff' : '#3c6aa8'}"/><path d="M490 256 l12 -9 l10 5 l14 -12 l12 6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><rect x="474" y="265" width="82" height="4" rx="2" fill="#4a4f52"/><path d="M572 250 h16 v13 q0 5 -5 5 h-6 q-5 0 -5 -5z" fill="#e76f51"/><path d="M588 253 q7 0 7 5 t-7 5" fill="none" stroke="#e76f51" stroke-width="2.5"/><rect x="434" y="260" width="32" height="4" fill="#2a78d6"/><rect x="437" y="264" width="30" height="4" fill="#f2c14e"/>`; },
+    street:() => {   // a row of shops: brick upper floors, a door and a dressed window each, a footpath with trees and a bench
+      const lit = night || eve, glass = night ? '#ffe2a0' : eve ? '#ffe9bd' : '#cfe8f3', ink = '#3c4a44', wet = s.life && s.life.month < 12 && wxRaining(s);
+      const goods = {
+        NEWSAGENCY:x => [0, 1, 2, 3].map(k => `<rect x="${x + 6 + k*27}" y="206" width="22" height="30" rx="1" fill="${['#e76f51', '#2a78d6', '#f2c14e', '#6b4fa0'][k]}"/><rect x="${x + 9 + k*27}" y="210" width="16" height="5" fill="#fff" opacity=".85"/><rect x="${x + 9 + k*27}" y="219" width="16" height="11" fill="#fff" opacity=".4"/>`).join('') + `<rect x="${x + 6}" y="246" width="100" height="16" fill="#f4efe2"/><path d="M${x + 12} 251 h40 M${x + 12} 256 h30 M${x + 60} 251 h38 M${x + 60} 256 h26" stroke="#8c8674" stroke-width="2"/>`,
+        PHARMACY:x => `<g fill="#2f9e6b"><rect x="${x + 49}" y="164" width="14" height="38" rx="2"/><rect x="${x + 37}" y="176" width="38" height="14" rx="2"/></g>` + [0, 1, 2, 3, 4].map(k => `<rect x="${x + 8 + k*21}" y="${238 - k % 2*6}" width="13" height="${24 + k % 2*6}" rx="3" fill="${['#7fb7d6', '#fff', '#f4a6b8', '#fff', '#9fc3ad'][k]}" stroke="#8fa8ad"/><rect x="${x + 11 + k*21}" y="${232 - k % 2*6}" width="7" height="7" fill="#5d7f88"/>`).join(''),
+        'CAFÉ':x => `<path d="M${x + 24} 150 v14 M${x + 88} 150 v14" stroke="${ink}" stroke-width="2"/><path d="M${x + 14} 174 q10 -14 20 0z M${x + 78} 174 q10 -14 20 0z" fill="#c0392b"/><rect x="${x + 4}" y="232" width="104" height="6" fill="#8a5a3a"/>` + [16, 50, 84].map(k => `<path d="M${x + k} 218 h14 v8 q0 5 -5 5 h-4 q-5 0 -5 -5z" fill="#fff" stroke="#b9a98f"/><path d="M${x + k + 7} 214 q-3 -4 0 -7 t0 -6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`).join(''),
+        BAKERY:x => `<rect x="${x + 4}" y="204" width="104" height="4" fill="#a9825a"/><rect x="${x + 4}" y="244" width="104" height="4" fill="#a9825a"/>` + [10, 44, 78].map(k => `<path d="M${x + k} 204 q0 -14 13 -14 t13 14z" fill="#d9964a"/><path d="M${x + k + 8} 194 l3 6 M${x + k + 15} 193 l3 6" stroke="#f3cf95" stroke-width="2"/>`).join('') + [12, 36, 60, 84].map(k => `<ellipse cx="${x + k + 8}" cy="238" rx="10" ry="6" fill="#c97f3b"/><circle cx="${x + k + 8}" cy="233" r="3" fill="#e04848"/>`).join('')};
+      const shop = ([x, c, t]) => { const dk = shade(c, -.28), md = shade(c, -.14);
+        return `<rect x="${x}" y="0" width="240" height="330" fill="${c}"/>${Array.from({length:7}, (_, r) => `<path d="M${x} ${r*12 + 6} h240" stroke="${md}" stroke-width="1" opacity=".5"/>`).join('')}
+        ${[34, 146].map((w, k) => `<rect x="${x + w}" y="8" width="60" height="58" rx="2" fill="#fff"/><rect x="${x + w + 5}" y="13" width="50" height="48" fill="${night && (k + x/240) % 2 ? '#ffd98a' : night ? '#33415f' : '#b9dcec'}"/><path d="M${x + w + 30} 13 v48 M${x + w + 5} 37 h50" stroke="#fff" stroke-width="3"/><rect x="${x + w - 4}" y="66" width="68" height="5" fill="${dk}"/>`).join('')}
+        <rect x="${x}" y="82" width="240" height="36" fill="${dk}"/><rect x="${x}" y="78" width="240" height="5" fill="${shade(c, .25)}"/><text x="${x + 120}" y="107" font-size="19" font-weight="800" letter-spacing="1" fill="#fff" text-anchor="middle" font-family="sans-serif">${t}</text>
+        <rect x="${x + 14}" y="144" width="126" height="130" fill="${dk}"/><rect x="${x + 21}" y="150" width="112" height="118" fill="${glass}"/>${goods[t](x + 21)}<path d="M${x + 30} 268 l52 -118 h20 l-52 118z" fill="#fff" opacity=".2"/><rect x="${x + 14}" y="274" width="126" height="56" fill="${md}"/><rect x="${x + 24}" y="284" width="106" height="36" fill="none" stroke="${dk}" stroke-width="2"/>
+        <rect x="${x + 158}" y="144" width="64" height="186" fill="${dk}"/><rect x="${x + 165}" y="152" width="50" height="178" fill="${shade(c, -.42)}"/><rect x="${x + 172}" y="160" width="36" height="96" fill="${glass}"/><circle cx="${x + 208}" cy="272" r="3.5" fill="#f2c14e"/><rect x="${x + 177}" y="190" width="26" height="14" rx="2" fill="#fff"/><text x="${x + 190}" y="201" font-size="9" font-weight="800" fill="${lit && night ? '#b63a27' : '#1b6a55'}" text-anchor="middle" font-family="sans-serif">${night ? 'SHUT' : 'OPEN'}</text>
+        <path d="M${x} 118 h240 v20 H${x}z" fill="${md}"/>${Array.from({length:8}, (_, k) => `<path d="M${x + k*30} 118 h30 v20 q-15 11 -30 0z" fill="${k % 2 ? '#fff' : md}"/>`).join('')}<rect x="${x}" y="146" width="240" height="7" fill="#000" opacity=".1"/><rect x="${x + 238}" y="0" width="3" height="330" fill="#000" opacity=".12"/>`; };
+      const tree = x => `${shadow(x, 356, 34, 6, .25)}<rect x="${x - 4}" y="250" width="8" height="106" fill="#6b4a32"/><g class="fx-sway"><circle cx="${x}" cy="222" r="32" fill="#4f8a4a"/><circle cx="${x - 22}" cy="240" r="21" fill="#5d9a52"/><circle cx="${x + 23}" cy="238" r="22" fill="#457c42"/><circle cx="${x - 8}" cy="208" r="13" fill="#74ad63" opacity=".7"/></g><rect x="${x - 16}" y="352" width="32" height="6" rx="2" fill="#8a8478"/>`;
+      return `${[[0, '#e2bd6a', 'NEWSAGENCY'], [240, '#93b9a3', 'PHARMACY'], [480, '#e59fae', 'CAFÉ'], [720, '#9dbbdc', 'BAKERY']].map(shop).join('')}
+      <rect y="330" width="960" height="40" fill="${lin('path', [[0, '#d9d2c4'], [1, '#c3bbac']])}"/>${Array.from({length:16}, (_, k) => `<path d="M${k*64 + 20} 330 l-14 40" stroke="#a9a192" stroke-width="1.5" opacity=".6"/>`).join('')}<rect y="368" width="960" height="5" fill="#9a958a"/><rect y="373" width="960" height="47" fill="#4a4f52"/>${Array.from({length:9}, (_, k) => `<rect x="${k*114 + 10}" y="398" width="56" height="4" fill="#e9e4d0" opacity=".7"/>`).join('')}
+      ${wet ? [150, 520, 800].map(x => `<ellipse cx="${x}" cy="362" rx="60" ry="5" fill="#eaf5fb" opacity=".45"/>`).join('') : ''}
+      ${shadow(424, 354, 16, 4, .25)}<rect x="420" y="176" width="8" height="178" fill="${ink}"/><path d="M410 176 h28 l-6 -18 h-16z" fill="${lit ? '#ffd27a' : '#e7e1d1'}" stroke="${ink}" stroke-width="3"/>${lit ? glow(424, 172, 70, '#ffd27a', .55) : ''}
+      ${tree(716)}${shadow(610, 356, 52, 5, .22)}<rect x="562" y="322" width="96" height="7" rx="2" fill="#a9713f"/><rect x="562" y="304" width="96" height="6" rx="2" fill="#b97f4a"/><rect x="562" y="293" width="96" height="6" rx="2" fill="#b97f4a"/><path d="M572 290 v66 M648 290 v66" stroke="${ink}" stroke-width="4"/>`; },
   };
   const body = (K[kind] || K.office)(), fx = sceneFx(kind in K ? kind : 'office', s, col, o, night || eve), vig = kind === 'home' || kind === 'street' ? '' : `<rect width="960" height="420" fill="${rad('vig', [[.62, '#000', 0], [1, '#000', .24]])}"/>`;
   const defs = `<defs><filter id="sg-blur" x="-60%" y="-200%" width="220%" height="500%"><feGaussianBlur stdDeviation="6"/></filter><filter id="sg-soft" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="2.5"/></filter>${Object.values(DF).join('')}</defs>`;
@@ -17746,7 +17789,7 @@ function airAfter(o, still){
   else if (!same) P.animate([{opacity:0, transform:'translateY(18px) scale(.97)'}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.85,.3,1)'});
 }
 // the year in review: tabs slide across without the page fading out, figures count up, and rows arrive in order
-const repNow = () => { const m = document.querySelector('#app .scrim:not(.bye) > .modal[data-rep]'); return m && {m, k:m.dataset.rep, n:Number(m.dataset.step), box:m.parentElement}; };
+const repNow = () => { const m = document.querySelector('#app .vscene .sc-paper[data-rep]'); return m && {m, k:m.dataset.rep, n:Number(m.dataset.step), box:m}; };
 function repBefore(){ const R = repNow(); return R && {k:R.k, n:R.n, top:R.box.scrollTop, hid:!!document.querySelector('#app .cele-scrim:not(.bye)')}; }
 function repAfter(o, still){
   const R = repNow(); if (!R) return; const same = o && o.k === R.k;
@@ -17764,7 +17807,7 @@ function sheetBefore(){
   if (p){ const to = UI.hphone ? UI.phoneTab || 'home' : '', from = p.dataset.tab, R = p.getBoundingClientRect(), ic = from === 'home' && to !== 'home' && p.querySelector(`.ph-app[data-k="${to}"] .ic`), I = ic && ic.getBoundingClientRect();
     if (from === 'home') sheetBefore.homeTop = top('.hphone .ph-home');
     o.phone = {e:p, tab:from, at:sheetBefore.phAt, top:top('.hphone .ph-screen'), icon:I ? [I.left + I.width/2 - R.left - p.clientLeft, I.top + I.height/2 - R.top - p.clientTop] : null}; }
-  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin, .air, .modal[data-rep]')) o.focus = [f.closest('.modal') ? '.modal' : f.closest('.air') ? '.air' : f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d, f.dataset.i];
+  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin, .air, .sc-paper[data-rep]')) o.focus = [f.closest('.sc-paper') ? '.sc-paper' : f.closest('.air') ? '.air' : f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d, f.dataset.i];
   return o;
 }
 function sheetAfter(o, still){
@@ -18907,15 +18950,10 @@ function pLearn(){
 }
 function modalLesson(){
   const L = LESSONS[UI.lesson.i], steps = lessonSteps(L[2]), i = UI.lesson.i, step = UI.lesson.step = clamp(UI.lesson.step, 0, steps.length - 1), N = NPCS[TEACH[L[0]] || 'adv'], last = step >= steps.length - 1, done = (S.learned || []).includes(i);
-  return `<div class="scrim"><div class="modal lesson" role="dialog" aria-modal="true" aria-labelledby="mt">
-    <div class="ls-top"><span class="eyebrow">${L[0]} · lesson ${step + 1} of ${steps.length}</span><button class="btn small" data-act="lessonclose" aria-label="Close">✕</button></div>
-    <h2 id="mt">${L[1]}</h2>
-    <div class="ls-stage"><div class="ls-who">${avatar(nv(N.look), last ? 'happy' : 'neutral')}<b>${nv(N.short) || nv(N.name)}</b></div>
-      <div class="bubble">${steps[step]}</div></div>
-    <div class="ls-dots">${steps.map((_, j) => `<i class="${j <= step ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="row" style="justify-content:space-between">${step > 0 ? `<button class="btn" data-act="lessonstep" data-k="-1">← Back</button>` : '<span></span>'}
-      ${last ? `<button class="btn primary" data-act="lessondone">${done ? 'Done' : `Got it · +${LESSON_IQ} Money IQ`}</button>` : `<button class="btn primary" data-act="lessonstep" data-k="1">Next →</button>`}</div>
-  </div></div>`;
+  // the person who knows this topic explains it a bit at a time, and your notes fill up beside them
+  return paperScene({k:`lesson${i}-${step}`, small:true, kind:'office', sign:'', eyebrow:`${L[0]} · lesson ${step + 1} of ${steps.length}`, title:L[1], look:nv(N.look), mood:last ? 'happy' : 'neutral', say:steps[step],
+    replies:[last ? ['lessondone', done ? 'Thanks, good refresher' : `Got it! (+${LESSON_IQ} Money IQ)`] : ['lessonstep', 'Go on…', null, 1], ...(step > 0 ? [['lessonstep', 'Can we go back a bit?', null, -1]] : []), ['lessonclose', 'Let\'s stop there']],
+    paper:`<h3 class="ls-h">📒 My notes: ${L[1]}</h3><ul class="ls-notes">${steps.slice(0, step + 1).map((t, j) => `<li${j === step ? ' class="new"' : ''}>${t}</li>`).join('')}</ul><div class="ls-dots">${steps.map((_, j) => `<i class="${j <= step ? 'on' : ''}"></i>`).join('')}</div>`});
 }
 
 function jarSvg(val, max, col){
@@ -19040,7 +19078,7 @@ function showTip(hit){
 /* ================= modals ================= */
 function renderModal(){
   if (S.phase === 'welcome') return modalWelcome();
-  if (S.phase === 'event') return modalEvent();
+  if (S.phase === 'event') return UI.lesson && LESSONS[UI.lesson.i] ? modalLesson() : modalEvent();
   if (S.phase === 'report') return modalReport();
   if (S.phase === 'final') return modalFinal();
   if (UI.viewReport != null && S.reports[UI.viewReport]) return modalReport(S.reports[UI.viewReport], true);
@@ -19162,7 +19200,8 @@ function modalConsult(){
      <p class="muted small">Value counts extra deductions, one-off amendments and depreciation back-claims. Every fee is tax-deductible next year. Higher tiers suit bigger, more complex returns: rentals, private practice, high income.</p>
      <div class="row">${closeBtn}</div>`;
   }
-  return `<div class="scrim" data-act="scrim"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-top"><div><p class="eyebrow">${eyebrow}</p><h2 id="mt">${title}</h2></div>${closeBtn}</div>${body}</div></div>`;
+  const N = NPCS[{broker:'broker', adviser:'adv', accountant:'acct'}[k]];
+  return paperScene({k:'consult-' + k, wide:true, rep:'consult-' + k, kind:'office', sign:nv(N.place), eyebrow, title:nv(N.name), look:nv(N.look), say:`<b>${title}.</b> ${{broker:'Take your time, there\'s no charge for asking me.', adviser:'Have a read, and ask me anything.', accountant:'Have a look before we lodge.'}[k]}`, replies:[['consult-close', 'Thanks, that\'s all for now']], paper:`<div class="repbody">${body}</div>`});
 }
 function modalWelcome(){
   const P = PROFILES[S.profile];
@@ -19183,7 +19222,7 @@ function modalWelcome(){
   </div></div>`;
 }
 // life events happen where you are: the news is a thought, and your options are what you could do about it (no pop-up panel)
-const EVENT_AT = {hospital:['illness', 'knee', 'physio', 'promo', 'bonus', 'underpaid', 'redundancy', 'conference', 'locum'], openhome:['cutboom', 'propboom', 'propdip', 'propcrash'], bank:['hike', 'cut', 'lostsuper'], street:['carcrash', 'fine', 'hail', 'theft', 'writeoff', 'breakdown'], yard:['carglut', 'carshort'], pub:['crypto', 'lend'], petshop:['dog']};
+const EVENT_AT = {hospital:['illness', 'knee', 'physio', 'promo', 'bonus', 'underpaid', 'redundancy', 'conference', 'locum'], openhome:['cutboom', 'propboom', 'propdip', 'propcrash'], bank:['hike', 'cut', 'lostsuper'], street:['carcrash', 'fine', 'hail', 'theft', 'writeoff', 'breakdown', 'service', 'carins'], yard:['carglut', 'carshort'], pub:['crypto', 'lend'], petshop:['dog']};
 function eventHere(s, id){
   const k = (Object.entries(EVENT_AT).find(([, a]) => a.includes(id)) || [])[0]; if (!k) return talkHere(s);
   const sick = id === 'illness' || id === 'knee' || id === 'physio', kind = k === 'hospital' && !sick && !(s.doc && !s.stage) ? 'office' : k;
@@ -19196,17 +19235,22 @@ function modalEvent(){
   const sideL = flip ? (room ? 39 : 48) : meL + gap, sideR = flip ? meL - gap : Math.max(66, meL + gap + 34), saysB = room ? 3 : 4, headUp = room ? Math.max(2, here.bottom + here.height*.78 - saysB) : 0;
   const saysPos = (flip ? `right:${100 - sideR}%;max-width:${Math.max(28, sideR - 44)}%` : `left:${sideL}%;max-width:${Math.max(28, sideR - sideL)}%`) + `;bottom:${saysB}%;max-height:56%${room ? `;--tb:max(12px,calc(${headUp.toFixed(1)}cqh - 10px))` : ''}`;
   const bg = room ? `<div class="sc-room"${here.sky ? ` style="background:${here.sky}"` : ''}>${here.room}</div>` : sceneBg(here.kind, s, col, here.sign, {});
+  // your own car is there when it's about the car (and gone once it's stolen), and your partner's beside you at home
+  const car = s.car && here.kind === 'street' && !['fine', 'theft'].includes(e.id) ? `<div class="ev-car">${carPic(s.car)}</div>` : '';
+  const P = s.rel.together && s.rel.partner, mate = room && P && P.look && UI.scene !== 'town' ? `<div class="sc-with" style="left:${flip ? meL + here.width*1.4 : Math.max(4, meL - here.width*1.4)}%;bottom:${here.bottom}%;width:${here.width}%" title="${P.name}">${fullBody(P.look, e.result ? 'happy' : 'neutral')}</div>` : '';
   const reply = (act, i, label, sub, ok = true, cls = '') => `<button class="sc-reply ${cls}" data-act="${act}" data-i="${i}" ${ok ? '' : 'disabled'}><span class="l"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const say = e.result ? `<b>${e.choiceLabel}.</b> ${e.result}<span class="beat">💡 <b>${e.id === 'quiz' ? 'Why' : 'Lesson'}:</b> ${typeof ev.lesson === 'function' ? ev.lesson(s) : ev.lesson}</span>${s.yx.adviserFee && !more ? `<span class="beat">Your adviser's ongoing service renewed for ${fyLabel(s.fy)}: ${money(s.yx.adviserFee)}. Unlimited advice this year: visit Marcus at Harbour Chambers any time.</span>` : ''}<span class="beat ev-rates">Cash rate ${s.cashRate.toFixed(2)}% · savings ${R.hisa(s).toFixed(2)}% · new mortgages ${R.newMort(s).toFixed(2)}%</span>`
     : `<b class="ev-t">${e.title}</b><span class="beat">${e.body}</span>`;
   const opts = e.result ? reply('event-ok', 0, more ? 'What else is new?' : `Get on with ${fyLabel(s.fy)}`, more ? 'There\'s more news' : '', true, 'key')
     : ev.choices.map((c, i) => reply('choose', i, typeof c.label === 'function' ? c.label(s) : c.label, c.sub(s) || '', !c.avail || c.avail(s))).join('');
+  const qi = e.id === 'quiz' && e.result && !e.taught ? quizLesson(s, s.quizQ) : null;   // the pop quiz can lead into a lesson too
+  const learn = qi == null ? '' : `<button class="sc-reply" data-act="lesson" data-k="${qi}"><span class="l"><span>Teach me: ${LESSONS[qi][1]}</span><small>With ${lessonWho(qi)}</small></span></button>`;
   return `<div class="talk-scrim scene-scrim"><div class="vscene ev${flip ? ' flip' : ''}" role="dialog" aria-modal="true" aria-label="${String(e.title).replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">
     <div class="sc-stage">${bg}
       <div class="sc-top"><span class="sc-place sc-who"><small>${s.midEv ? 'Something came up' : `${fyLabel(s.fy)} · Age ${s.age}`}</small><b>${s.midEv ? dateLabel(s) : 'What\'s new'}${s.eventN > 1 ? ` · ${s.eventI} of ${s.eventN}` : ''}</b></span><span class="sc-place"><b>${here.label || 'At home'}</b><span>Bank <b class="sc-bank" data-count="avail" data-n="${available(s)}">${money(available(s))}</b></span></span></div>
-      <div class="sc-me" style="left:${meL}%${room ? `;bottom:${here.bottom}%;width:${here.width}%` : ''}">${fullBody(L.look, e.result ? 'happy' : 'neutral')}</div>
+      <div class="sc-me" style="left:${meL}%${room ? `;bottom:${here.bottom}%;width:${here.width}%` : ''}">${fullBody(L.look, e.result ? 'happy' : 'neutral')}</div>${car}${mate}
       <div class="sc-bub think bk-think" data-k="${e.id}${e.result ? '-done' : ''}" style="left:${clamp(meL - 5, 2, 42)}%;right:auto;top:${room ? 15 : 12}%;width:52%"><div class="sc-say" aria-live="polite">${say}</div></div>
-      <div class="opts sc-says reveal" data-k="${e.id}${e.result ? '-done' : ''}" style="${saysPos}" aria-label="${e.result ? 'What next' : 'What you could do'}"><span class="sc-says-h">${e.result ? '💭 Right, then…' : '💭 I could…'}</span><div class="sc-says-in">${opts}</div></div>
+      <div class="opts sc-says reveal" data-k="${e.id}${e.result ? '-done' : ''}" style="${saysPos}" aria-label="${e.result ? 'What next' : 'What you could do'}"><span class="sc-says-h">${e.result ? '💭 Right, then…' : '💭 I could…'}</span><div class="sc-says-in">${opts}${learn}</div></div>
     </div></div></div>`;
 }
 function modalReport(r = S.report, view = false){
@@ -19261,13 +19305,14 @@ function modalReport(r = S.report, view = false){
   } else {
     body = `<div class="section" style="gap:12px">${r.lessons.map(l=>note('!', `<b>${l.t}.</b> ${l.b}`, 'hint')).join('')}${r.fact ? note('?', `<b>Did you know?</b> ${r.fact}`) : ''}</div>`;
   }
-  const last = S.year >= YEARS_OF();
-  return `<div class="scrim"><div class="modal wide" data-rep="${r.fy}" data-step="${step}" role="dialog" aria-modal="true" aria-labelledby="mt">
-   <p class="eyebrow">31 December ${r.fy+1} · End of the year · Age ${r.age}</p>
-   <h2 id="mt">${dNW>=0?'Year done. You\'re ahead.':'Year done. A tough one.'}</h2>
-   ${tabs}<div class="repbody">${body}</div>
-   <div class="row" style="justify-content:flex-end">${view ? `${UI.viewReport>0?'<button class="btn" data-act="viewnav" data-i="-1">← Previous year</button>':''}${UI.viewReport<S.reports.length-1?'<button class="btn" data-act="viewnav" data-i="1">Next year →</button>':''}<button class="btn primary" data-act="viewclose">Close</button>` : `${step<2?`<button class="btn" data-act="rstep" data-i="${step+1}">Next: ${['','Tax return','Lessons'][step+1]}</button>`:''}<button class="btn primary" data-act="next">${last?'See your final result':`Start ${fyLabel(r.fy+1)}`}</button>`}</div>
-  </div></div>`;
+  const last = S.year >= YEARS_OF(), dH = r.happyAfter - r.happyBefore;
+  // Mel sees the year out with you: what she says goes with the page you're on
+  const say = step === 0 ? (dNW >= 0 ? `<b>You did it! You're ahead.</b> ${money(dNW)} better off than last January${dH < -4 ? ', but it wore you out a bit. Look after yourself next year' : ''}.` : `<b>That was a tough one.</b> You're ${money(-dNW)} down on the year. It happens. Let's see where it went.`)
+    : step === 1 ? (tr.result >= 0 ? `<b>${money(tr.result)} back from the tax office.</b> A refund is your own money: too much came out of your pay during the year.` : `<b>${money(-tr.result)} to pay.</b> Less tax came out of your pay than you owed, so you make up the difference here.`)
+    : `<b>So, what did we learn?</b> Pick one of these to do differently next year.`;
+  const replies = view ? [...(UI.viewReport > 0 ? [['viewnav', '← The year before', -1]] : []), ...(UI.viewReport < S.reports.length - 1 ? [['viewnav', 'The year after →', 1]] : []), ['viewclose', 'That\'s enough looking back']]
+    : [...(step < 2 ? [['rstep', step ? 'What should I learn from it?' : 'How did my tax go?', step + 1]] : []), ['next', last ? 'Show me how it all turned out' : `Bring on ${fyLabel(r.fy+1)}!`]];
+  return paperScene({k:`rep${r.fy}-${step}`, wide:true, rep:r.fy, step, eyebrow:`31 December ${r.fy+1} · Age ${r.age}`, title:'🎆 The year in review', look:S.life.melLook, mood:dNW < 0 && step === 0 ? 'neutral' : 'happy', say, replies, paper:`${tabs}<div class="repbody">${body}</div>`});
 }
 function modalFinal(){
   const pt = parts(S); const real = pt.nw / S.cpi; const avgHappy = Math.round(S.stats.happySum / YEARS_OF());
@@ -19288,10 +19333,8 @@ function modalFinal(){
    ['Money brain', iqLevel(S) >= 5, 'Reached Money IQ level 5'],
    ['Social butterfly', S.life && S.life.social >= 70, 'Kept your social life strong'],
   ];
-  return `<div class="scrim"><div class="modal wide" data-rep="final" data-step="0" role="dialog" aria-modal="true" aria-labelledby="mt">
-   <p class="eyebrow">31 December ${S.fy+1} · Age ${S.age+1} · Game over</p>
-   <h2 id="mt">${tier}, ${life}.</h2>
-   <div class="grid3">
+  return paperScene({k:'final', wide:true, rep:'final', eyebrow:`31 December ${S.fy+1} · Age ${S.age+1}`, title:'🏁 How it all turned out', look:S.life.melLook, say:`<b>${tier}, ${life}.</b> ${YEARS_OF()} years! Remember that first payslip?`, replies:[['final-close', 'Let me look around'], ['restart', 'Play again']],
+   paper:`<div class="repbody"><div class="grid3">
     <div class="section" style="gap:4px"><span class="eyebrow">Net worth</span><span class="big" data-up="${pt.nw}" data-from="0">${money(pt.nw)}</span><span class="muted">${money(real)} in ${START_FY} dollars</span></div>
     <div class="section" style="gap:4px"><span class="eyebrow">Average wellbeing</span><span class="big">${avgHappy}</span><span class="muted">out of 100</span></div>
     <div class="section" style="gap:4px"><span class="eyebrow">Tax refunds / bills</span><span class="big" style="font-size:1.6rem">${kmoney(S.stats.refunds)} / ${kmoney(S.stats.bills)}</span></div>
@@ -19299,9 +19342,7 @@ function modalFinal(){
    <table class="ledger"><tbody>
     <tr><td>Bank & offset</td><td>${money(pt.savings)}</td></tr><tr><td>Shares</td><td>${money(pt.shares)}</td></tr><tr><td>Super</td><td>${money(pt.sup)}</td></tr><tr><td>Home & car equity</td><td>${money(pt.equity)}</td></tr><tr><td>Debts</td><td>${money(-pt.debts)}</td></tr>
    </tbody></table>
-   <div class="badges">${B.map(b=>`<div class="badge ${b[1]?'':'off'}"><b>${b[1]?'✓ ':''}${b[0]}</b><span class="muted small">${b[2]}</span></div>`).join('')}</div>
-   <div class="row" style="justify-content:flex-end"><button class="btn" data-act="final-close">Look around</button><button class="btn primary" data-act="restart">Play again</button></div>
-  </div></div>`;
+   <div class="badges">${B.map(b=>`<div class="badge ${b[1]?'':'off'}"><b>${b[1]?'✓ ':''}${b[0]}</b><span class="muted small">${b[2]}</span></div>`).join('')}</div></div>`});
 }
 
 /* ================= wiring ================= */
@@ -19443,9 +19484,9 @@ document.addEventListener('click', e => {
     agent:()=>{ const lock = AGENT_TIERS[k] ? tierLock(S, k) : ''; if (lock) return toast(lock + '.'); S.useAgent = k !== '0'; if (AGENT_TIERS[k]) S.agentTier = k;
       if (S.useAgent) advDone('agent-book', `Booked a <b>${agentTier(S).label.toLowerCase()}</b> for ${money(agentFeeOf(S))}. They'll lodge this year's return after 31 December, and the fee is deductible next year.`);
       else { S.yx.advLog = (S.yx.advLog || []).filter(x => x.id !== 'agent-book'); toast('You\'ll lodge this year\'s return yourself on myTax.'); }
-      save(); render(); const m = document.querySelector('.modal'); if (m && UI.consult) m.scrollTop = 0; },
+      save(); render(); const m = document.querySelector('.sc-paper'); if (m && UI.consult) m.scrollTop = 0; },
     'agent-super':()=>{ const sr = superRoom(S); if (sr.amt < 1000) return; const r0 = estimateReturn(S).result; withdraw(S, sr.amt); S.sup += sr.amt*0.85; S.yx.persCC += sr.amt; const r1 = estimateReturn(S).result;
-      advDone('agent-super', `Contributed <b>${money(sr.amt)}</b> to super from your savings. It's claimed as a deduction, so your estimated tax result goes from ${r0 >= 0 ? `a ${money(r0)} refund` : `${money(-r0)} owing`} to <b>${r1 >= 0 ? `a ${money(r1)} refund` : `${money(-r1)} owing`}</b>.`); save(); render(); const m = document.querySelector('.modal'); if (m && UI.consult) m.scrollTop = 0; },
+      advDone('agent-super', `Contributed <b>${money(sr.amt)}</b> to super from your savings. It's claimed as a deduction, so your estimated tax result goes from ${r0 >= 0 ? `a ${money(r0)} refund` : `${money(-r0)} owing`} to <b>${r1 >= 0 ? `a ${money(r1)} refund` : `${money(-r1)} owing`}</b>.`); save(); render(); const m = document.querySelector('.sc-paper'); if (m && UI.consult) m.scrollTop = 0; },
     consult:()=>{UI.consult=k; if (k==='broker') S.brokerUsed=true; save(); render();}, 'consult-close':()=>{UI.consult=null; render();},
     'use-lender':()=>{UI.lender=k; UI.tab='property'; buyHome(UI.homePick);},
     'settled-ok':()=>{UI.settled=null; render();},
@@ -19503,7 +19544,7 @@ document.addEventListener('click', e => {
       else { S.savingsTo = 'offset'; toast(`Switched to a package loan with an offset account. The ${money(pkgFee(S))} fee is charged each January.`); }
       save(); render(); window.scrollTo(0, y); },
     extrarepay:extraRepay, redraw:redraw, redrawuse:()=>{UI.redrawUse=k; const y=window.scrollY; render(); window.scrollTo(0,y);},
-    'advice-do':()=>{ adviceAction(k); const m = document.querySelector('.modal'); if (m && UI.consult) m.scrollTop = 0; },
+    'advice-do':()=>{ adviceAction(k); const m = document.querySelector('.sc-paper'); if (m && UI.consult) m.scrollTop = 0; },
     'adviser-ongoing':()=>{ const T = ADVISER_TIERS[k] || ADVISER_TIERS.essentials, fee = T.setup*S.cpi; if (!withdraw(S, fee)) return toast('Not enough in your bank and offset.'); S.adviserTier = ADVISER_TIERS[k] ? k : 'essentials'; S.adviserOngoing = true; S.advice = {year:S.year, ongoing:true}; S.stats.adviserFees += fee; if (managedOn(S)) mgdSplit(S); save(); render(); toast(`${T.label} service started. It renews each 1 January.${managedOn(S) ? ' Your adviser now invests part of your leftover pay each month.' : ''}`); },
     advtier:()=>{ const from = S.adviserTier || 'essentials'; if (from === k) return; const extra = Math.max(0, (ADVISER_TIERS[k].setup - ADVISER_TIERS[from].setup)*S.cpi);
       if (extra && !withdraw(S, extra)) return toast('Not enough in your bank and offset for the set-up fee.'); S.adviserTier = k; S.stats.adviserFees += extra; if (managedOn(S)) mgdSplit(S);
@@ -19543,7 +19584,7 @@ document.addEventListener('click', e => {
     lesson:()=>{ UI.lesson = {i:Number(k), step:0}; stay(); },
     lessonstep:()=>{ UI.lesson.step = Math.max(0, UI.lesson.step + Number(k)); stay(); },
     lessonclose:()=>{ UI.lesson = null; stay(); },
-    lessondone:()=>{ const i = UI.lesson.i; UI.lesson = null; S.learned = S.learned || [];
+    lessondone:()=>{ const i = UI.lesson.i; UI.lesson = null; if (S.phase === 'event' && S.event) S.event.taught = true; S.learned = S.learned || [];
       if (!S.learned.includes(i)){ S.learned.push(i); if (S.life) lifeGain({iq:LESSON_IQ}, `Learned: ${LESSONS[i][1]}`); toast(`Lesson done: ${LESSONS[i][1]}`); }
       save(); stay(); },
     xfpick:()=>{ const [side, key] = k.split(':'); UI.xfer[side] = key; if (side === 'to'){ UI.counter = 'move'; if (UI.xfer.from === key) UI.xfer.from = 'bank'; } else UI.counter = 'move'; stay(); },
@@ -19743,7 +19784,7 @@ document.addEventListener('keydown', e => {
 // conversations from the keyboard: 1-9 picks a reply, arrows move between them, Space or Enter hurries the line along;
 // a tap anywhere on the scene does the same as tapping the speech bubble
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || (!UI.talk && !UI.open && !UI.book && !UI.fshop && !(S && (S.phase === 'event' || UI.payslip || UI.settled)))) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || (!UI.talk && !UI.open && !UI.book && !UI.fshop && !(S && (['event', 'report', 'final'].includes(S.phase) || UI.payslip || UI.settled || UI.consult || UI.lesson || UI.viewReport != null)))) return;
   const t = e.target; if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
   if (UI.fshop && !UI.talk && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); return fsClose(); }
   if (UI.book && !UI.talk && !UI.payslip && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); UI.book = null; return render(); }

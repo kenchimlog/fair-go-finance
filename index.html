@@ -965,6 +965,16 @@ button.tut-glow,.btn.tut-glow,.spd.tut-glow{outline:3px solid #2a9d8f;outline-of
 @keyframes tglow{0%,100%{filter:drop-shadow(0 0 2px rgba(42,157,143,.6))}50%{filter:drop-shadow(0 0 14px rgba(42,157,143,1)) brightness(1.1)}}
 .hpaused{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:5;background:#14231c;color:#fff;border-radius:999px;padding:5px 14px;font-size:.8rem;font-weight:700;opacity:.85;pointer-events:none}
 .hwbar{display:block;width:180px;height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+@media (prefers-reduced-motion:no-preference){.hbreath{animation:hbreath 3.6s ease-in-out infinite;transform-origin:0 9px}@keyframes hbreath{50%{transform:scaleY(1.09)}}
+.hme.up > svg{animation:hup .6s ease-out;transform-origin:50% 100%}@keyframes hup{0%{transform:scaleY(.82);opacity:0}55%{transform:scaleY(1.05);opacity:1}100%{transform:none}}}
+.hstage:has(.hpass) .hpaused{display:none}
+.hsvg.old{position:absolute;inset:0;pointer-events:none}
+.hpass{--n:0;position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(15,26,58,calc(var(--n)*.88)),rgba(44,61,110,calc(var(--n)*.7)));transition:opacity .3s}
+.hpass::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(143,208,242,.75),rgba(255,217,160,.55));opacity:calc(1 - var(--n))}.hpass.bye{opacity:0}
+.hpass i{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%}.hp-sun{background:#ffd45e;box-shadow:0 0 50px 14px rgba(255,212,94,.6)}.hp-moon{background:#eef2ff;box-shadow:inset -12px -6px 0 #cdd6f2,0 0 34px 6px rgba(220,230,255,.4)}
+.hpass b{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(1.8rem,4vw,3rem);font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(10,18,40,.65);font-variant-numeric:tabular-nums}
+.haway.trip .hwbar{overflow:visible;margin:14px 0 2px}.haway.trip .hwbar em{border-radius:4px;position:relative}
+.hwbar u{display:none}.haway.trip .hwbar u{display:block;position:absolute;right:-10px;bottom:3px;font-size:1.15rem;line-height:1;text-decoration:none;font-style:normal;transform:scaleX(-1)}
 .hwbar em{display:block;height:100%;background:var(--accent);transition:width .2s}
 .hme svg{animation:breathe 3.2s ease-in-out infinite}
 /* ===== Priya's guided tax checkup ===== */
@@ -5387,7 +5397,7 @@ function tick(key, n = 1){ const L = S.life; L.count[key] = (L.count[key] || 0) 
 /* ----- characters: bright TV-anime style, as SVG. Everyone faces the viewer.
    A person is drawn in a 200 x 410 frame (feet on y 398) and shrunk into the game's 100 x 226 box (feet at 212).
    Big glossy eyes, round faces, clean brown linework, one cel-shadow tone and layered outfits. ----- */
-const AN_FACES = new Set(['happy', 'neutral', 'sad', 'worried', 'wow', 'love']);
+const AN_FACES = new Set(['happy', 'neutral', 'sad', 'worried', 'wow', 'love', 'sleep']);
 const AN_INK = '#4a2c28';
 const anHex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : '#888888';
 function anMix(c, t, k){ c = anHex(c); t = anHex(t); const p = i => Math.round(parseInt(c.slice(i, i + 2), 16)*(1 - k) + parseInt(t.slice(i, i + 2), 16)*k); return '#' + [1, 3, 5].map(i => p(i).toString(16).padStart(2, '0')).join(''); }
@@ -5428,6 +5438,7 @@ const ANIME = (() => {
   // ---- face ----
   function eye(col, mood, fem){
     if (mood === 'love') return `<path d="M-12 2 Q0 -12 13 1" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
+    if (mood === 'sleep') return `<path d="M-12 2 Q1 11 13 1" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
     const id = uid('ae'), gid = uid('ag');
     const sad = mood === 'sad' || mood === 'worried', wow = mood === 'wow';
     const t = wow ? -18 : -15, d = sad ? 3 : 0;
@@ -5602,7 +5613,7 @@ const ANIME = (() => {
     const eyes = `<g transform="translate(120 104)">${eye(ec, m, fem)}</g><g transform="translate(80 104) scale(-1 1)">${eye(ec, m, fem)}</g>`;
     // a blink every few seconds, out of step from person to person
     const seed = [...((lk.skin || '') + (lk.hair || '') + (lk.style || '') + (lk.shirt || ''))].reduce((a, c) => a + c.charCodeAt(0), 0), per = 3.6 + seed % 5*.45;
-    g += m === 'love' ? eyes : `<g transform="translate(0 104)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .08;1 1" keyTimes="0;.95;.975;1" dur="${per}s" begin="-${(seed % 7*.5).toFixed(1)}s" repeatCount="indefinite"/><g transform="translate(0 -104)">${eyes}</g></g></g>`;
+    g += m === 'love' || m === 'sleep' ? eyes : `<g transform="translate(0 104)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .08;1 1" keyTimes="0;.95;.975;1" dur="${per}s" begin="-${(seed % 7*.5).toFixed(1)}s" repeatCount="indefinite"/><g transform="translate(0 -104)">${eyes}</g></g></g>`;
     g += `<path d="M100 119 l2 3" stroke="${skS}" stroke-width="1.8" stroke-linecap="round"/>` + mouth(m);
     // brows sit under the fringe: hair falls over them, never the other way round
     g += `<g transform="translate(120 104)">${brow(m, dk(hc, .25), fem)}</g><g transform="translate(80 104) scale(-1 1)">${brow(m, dk(hc, .25), fem)}</g>`;
@@ -9797,7 +9808,7 @@ const fatLabel = f => f >= 88 ? 'Exhausted' : f >= 70 ? 'Very tired' : f >= 45 ?
 const fatSlow = s => { const f = S && S.life ? fatOf(s || S) : 0; return f >= 88 ? 2 : f >= 70 ? 1.4 : f >= 45 ? 1.15 : 1; };
 function goToSleep(s){
   const L = s.life; if (L.sleeping) return;
-  L.sleeping = true; L.sleepAt = L.hour; L.slept = 0; L.wakeAt = wakeHour(s, L.hour < 12);
+  L.couch = false; L.sleeping = true; L.sleepAt = L.hour; L.slept = 0; L.wakeAt = wakeHour(s, L.hour < 12);
 }
 // how well you slept decides how the day goes
 function wakeUp(s){
@@ -10034,7 +10045,8 @@ function clockTick(){
   const before = lifeState(S), spd = Math.min(3, UI.speed);
   if (before === 'work' && S.life.tut) S.life.tut.f.worked = true;
   const rolled = advanceHours(S, dt/(before === 'free' ? FREE_MS[spd] : AUTO_MS));
-  if (rolled || lifeState(S) !== before){ save(); tutCheck(); if (rolled) render(); else homeLive(); }
+  const after = lifeState(S);
+  if (rolled || after !== before){ save(); tutCheck(); if (rolled) render(); else if (before === 'free' && isOut(after)) homeLeave(); else if (isOut(before) && after === 'free') homeArrive(); else homeLive(); }
   else homeLive();
   if (++CLOCK.n % 30 === 0) save();
   if (CLOCK.n % 5 === 0 && UI.notes && UI.notes.length) notesTick();
@@ -10815,6 +10827,7 @@ function runAct(k, a){
   if (a.sleep){ goToSleep(s); hours = (L.wakeAt - L.hour + 24) % 24 || 8; }
   const ms = HPROPS[a.id] || HP_STEAM.has(a.id) ? clamp(2200 + hours*400, 2600, 3800) : clamp(900 + hours*160, 1100, 2600), me = $('#hme'), bub = $('#hbub');   // kitchen jobs play out long enough to watch
   HOME.busy = true; UI.hact = {k, label:a.label, icon:a.icon};
+  if (a.sleep){ HOME.st = 'sleep'; if (me) me.hidden = true; homeRelight(s); }   // into bed
   if (bub){ bub.innerHTML = `<span>${a.icon}</span><b>${a.label}</b><i><em style="animation-duration:${ms}ms"></em></i>`; bub.hidden = false; }
   if (me) me.classList.add('doing');
   const prop = $('#hprop'), P = HPROPS[a.id] || (HP_STEAM.has(a.id) ? () => `<svg viewBox="0 0 100 70">${hpWisp(30, 60, 0)}${hpWisp(46, 56, .5)}${hpWisp(62, 60, 1)}${hpWisp(54, 50, 1.3)}</svg>` : null);
@@ -10843,12 +10856,65 @@ function runAct(k, a){
     if (a.pay){ s.yx.bonus = (s.yx.bonus || 0) + a.pay; UI.fx = (UI.fx || []).concat([[`+${money(a.pay)} on your payslip`, 'good']]); }
     lifeGain(fx, a.sleep ? null : a.label);
     if (a.say) notify(a.icon, a.label, typeof a.say === 'function' ? a.say(s) : a.say);
-    save(); render();
+    save(); render(); if (isOut(lifeState(s))) homeLeave();   // it ran right up to your shift
   };
   requestAnimationFrame(step);
 }
 // which light the room was drawn in, and who's still up: homeLive redraws it when the clock moves past one of these
 const homeLight = s => { const h = s.life.hour; return [h < 6, h < 6.5, h >= 18, h >= 19.5, h >= 22.5, lifeState(s) === 'sleep'].map(Number).join(''); };
+// asleep: just the head on the pillow, eyes shut, turned the way the bed lies; and the Zs drifting up
+const sleeperHead = (lk, [x, y], turn) => `<image href="${anPic(anKey(lk, 'sleep', 'head'), 100, 100, '33 18 134 134', () => ANIME.head(lk, 'sleep', {neck:false}))}" x="-19" y="-19" width="38" height="38" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+const sleepZs = ([x, y]) => [[0, 0, 12, 0], [10, -12, 15, .7], [22, -26, 19, 1.4]].map(([dx, dy, z, d]) => `<text class="pp-z" style="animation-delay:-${d}s" x="${x + dx}" y="${y + dy}" font-size="${z}" font-weight="900" fill="#4f6fe0" stroke="#fff" stroke-width="1.6" paint-order="stroke">Z</text>`).join('');
+// the light changed: swap just the drawing of the room, and fade the old one out over the new, so dusk falls instead of snapping
+const LIGHT_MS = 700;
+function homeRelight(s){
+  const room = $('.hroom'), old = room && room.querySelector(':scope > svg.hsvg:not(.old)'); if (!old) return render();
+  room.querySelectorAll('.hsvg.old').forEach(e => e.remove());
+  const box = document.createElement('div'); box.innerHTML = homeArt(s); const now = box.firstElementChild;
+  if (UI.hact){ const g = now.querySelector(`.hobj[data-k="${UI.hact.k}"]`); if (g) g.classList.add('using'); }
+  room.insertBefore(now, old); old.remove();
+  // people go to bed, or get up
+  box.innerHTML = homePeople(s); const was = [...room.querySelectorAll(':scope > .hnpc:not(.arriving):not(.gone)')], next = [...box.children], still = flowStill();
+  for (const e of was) if (!next.some(n => n.dataset.k === e.dataset.k)){ e.classList.add('gone'); e.inert = true; if (still) e.remove(); else { e.animate([{opacity:1}, {opacity:0}], {duration:400, fill:'forwards'}); setTimeout(() => e.remove(), 400); } }
+  for (const n of next) if (!was.some(e => e.dataset.k === n.dataset.k)){ $('#hme').after(n); if (!still) n.animate([{opacity:0}, {opacity:1}], {duration:400}); }
+  if (still) return;
+  // both drawings are on the page for a moment, so the old one needs its own gradient names
+  box.innerHTML = old.outerHTML.replace(/(\bid="|url\(#|href="#)/g, '$1old-'); const o = box.firstElementChild; o.classList.add('old'); o.setAttribute('aria-hidden', 'true'); o.inert = true;
+  for (const e of o.querySelectorAll('[data-act]')){ e.removeAttribute('data-act'); e.removeAttribute('tabindex'); }
+  now.after(o); o.animate([{opacity:1}, {opacity:0}], {duration:LIGHT_MS, easing:'ease-in-out', fill:'forwards'}); setTimeout(() => o.remove(), LIGHT_MS);
+}
+// off to work: you walk to the front door and out, and the clock waits for you
+const isOut = st => st === 'work' || st === 'commute';
+function homeLeave(){
+  const s = S, me = $('#hme'), was = UI.hpos; UI.hpos = 'door';
+  if (!me || flowStill()) return homeLive();
+  const [x, y] = hMeAt2('door'), ms = was === 'door' ? 0 : UI.speed >= 3 ? 420 : 650, away = $('#haway');
+  HOME.busy = true; me.hidden = false; if (away) away.hidden = true;
+  me.style.transitionDuration = ms + 'ms'; void me.offsetWidth; if (ms) me.classList.add('walking');
+  me.style.left = (x/HV.vw*100) + '%'; me.style.top = (y/HV.vh*100) + '%'; homeCamTo(x/HV.vw, y/HV.vh, true);
+  setTimeout(() => { if (me.isConnected) me.animate([{opacity:1}, {opacity:0}], {duration:220}); }, ms);
+  setTimeout(() => { me.classList.remove('walking'); me.style.transitionDuration = ''; HOME.busy = false; if (S === s && $('#hstage')) homeLive(); }, ms + 200);
+}
+// and home again: in through the door and over to the couch
+function homeArrive(){
+  const me = $('#hme'); UI.hpos = 'door'; if (!me || flowStill()) return homeLive();
+  const [x, y] = hMeAt2('door'); me.style.transition = 'none'; me.style.left = (x/HV.vw*100) + '%'; me.style.top = (y/HV.vh*100) + '%'; me.hidden = false; void me.offsetWidth;
+  me.style.transition = ''; me.style.transitionDuration = ''; me.animate([{opacity:0}, {opacity:1}], {duration:250}); me.classList.add('walking'); UI.hpos = 'tv'; homeLive();
+  const s = S, [a, b] = hMeAt(s); homeCamTo(a/HV.vw, b/HV.vh, true); HOME.busy = true;   // nobody knocks until you're inside
+  setTimeout(() => { me.classList.remove('walking'); HOME.busy = false; if (S === s && $('#hstage')) homeLive(); }, 700);
+}
+const hMeAt2 = k => { setRoom(S); return hp(...standOf(k)); };
+// skipping ahead: the sun and moon swing past while the hours spin by
+function timePass(h0, h1){
+  const st = $('#hstage'), d = h1 - h0; if (!st || d < .5 || flowStill()) return;
+  const e = document.createElement('div'); e.className = 'hpass'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i class="hp-sun"></i><i class="hp-moon"></i><b></b>'; st.appendChild(e);
+  const [sun, moon, b] = e.children, ms = clamp(650 + d*30, 700, 1200), t0 = performance.now(), end = S.life.hour;
+  const step = () => { if (!e.isConnected) return; const f = Math.min(1, (performance.now() - t0)/ms), k = f*f*(3 - 2*f), h = (((end - d*(1 - k)) % 24) + 24) % 24, a = (h - 6)/12*Math.PI;
+    for (const [el, t] of [[sun, a], [moon, a + Math.PI]]){ el.style.left = 50 - Math.cos(t)*38 + '%'; el.style.top = 62 - Math.sin(t)*44 + '%'; el.style.opacity = clamp(Math.sin(t)*4 + .4, 0, 1); }
+    e.style.setProperty('--n', clamp(.5 - Math.sin(a)*1.6, 0, 1)); b.textContent = timeLabel(h);
+    if (f < 1) requestAnimationFrame(step); else { e.classList.add('bye'); setTimeout(() => e.remove(), 320); } };
+  step();
+}
 function homeArt(s){ HOME.light = homeLight(s); HOCC = []; try { return homeArt0(s); } finally { HV.occ = HOCC; HOCC = null; } }
 function homeArt0(s){
   setRoom(s);
@@ -11069,6 +11135,7 @@ function homeArt0(s){
     T += hbox(fx, fy, 1.0, .22, 30, shade(sc, -0.04), 3) + hbox(fx, fy + .22, 1.0, 1.86, 14, shade(sc, -0.1), 3);
     T += hbox(fx + .04, fy + .24, .68, .9, 8, shade(sc, 0.06), 17) + hbox(fx + .04, fy + 1.16, .68, .9, 8, shade(sc, 0.06), 17);
     T += hbox(fx + .5, fy + .34, .14, .44, 15, shade(H.rug, 0.2), 25) + hbox(fx + .5, fy + 1.5, .14, .44, 15, '#e9c46a', 25);
+    if (night && s.life.couch) T += sleeperHead(s.life.look, hp(fx + .4, fy + .2, 44), 63) + sleepZs(hp(fx + .4, fy + .2, 60));   // passed out on the couch
     T += hbox(fx + .7, fy + .22, .3, 1.86, 40, sc, 3);
     T += hPX(fx + 1.0, fy + 1.15, fy + 1.65, 12, 43, '#efe3c8') + hPX(fx + 1.0, fy + 1.15, fy + 1.65, 20, 24, '#b5523b', 'opacity=".7"') + hPX(fx + 1.0, fy + 1.15, fy + 1.65, 30, 33, '#b5523b', 'opacity=".7"');
     T += hbox(fx, fy + 2.08, 1.0, .22, 30, shade(sc, -0.04), 3);
@@ -11091,7 +11158,11 @@ function homeArt0(s){
     Bd += hbox(x + .18, y + .01, .34, 2.88, 5.5, shade(H.rug, -0.05), 26.5) + hPY(y + 2.89, x + .18, x + .52, 11, 32, shade(H.rug, -0.15));
     Bd += hbox(x + 1.52, y + .02, .32, 2.86, 6, '#ffffff', 26);
     Bd += hbox(x + 1.64, y + .18, .46, 1.2, 9, '#fdfcf8', 28) + hbox(x + 1.64, y + 1.5, .46, 1.2, 9, '#fdfcf8', 28);
-    Bd += upgBedHead(x, y, upgTier(s, 'bed'), dusk);
+    const inBed = (night && !s.life.couch ? [[s.life.look, 2.1]] : []).concat((hr >= 22.5 || hr < 6.5) && s.rel.partner && s.rel.together && s.rel.partner.look ? [[s.rel.partner.look, .78]] : []);   // everyone still up is drawn standing instead
+    for (const [lk, v] of inBed.reverse()){ const c = hp(x + .8, y + v, 33);
+      Bd += sleeperHead(lk, hp(x + 1.86, y + v, 47), 88) + `<g transform="translate(${c[0]} ${c[1]}) rotate(26.6)"><g class="hbreath"><path d="M-46 6 Q-46 -7 -30 -9 Q-12 -12 2 -15 Q22 -21 36 -13 Q45 -6 42 8 Q38 15 24 15 L-34 14 Q-46 13 -46 6Z" fill="${shade(duv, .07)}" stroke="${shade(duv, -.25)}" stroke-width="1"/><path d="M-26 -5 Q-8 -9 4 -4 M8 -11 Q22 -11 32 -4" fill="none" stroke="${shade(duv, -.16)}" stroke-width="1.2" stroke-linecap="round"/></g></g>`; }
+    { const bh = upgBedHead(x, y, upgTier(s, 'bed'), dusk); Bd += inBed.length && upgTier(s, 'bed') > 0 ? `<g opacity=".4">${bh}</g>` : bh; }   // a tall bedhead goes see-through so it doesn't hide who's asleep
+    if (night && !s.life.couch) Bd += sleepZs(hp(x + 1.95, y + 2.1, 64));
     for (let i = 1; i < 6; i++) Bd += hline([x + 2.4, y + i*.483, 10], [x + 2.4, y + i*.483, 40], '#6b4f35', 1.2);
     if (F.guitar){ const g = at(5.0, .3, 0);
       Bd += `<g transform="translate(${g[0]} ${g[1]}) rotate(-12)"><rect x="-2.5" y="-74" width="5" height="48" rx="2" fill="#5b3a22"/><rect x="-4.5" y="-86" width="9" height="14" rx="2" fill="#3a2414"/><ellipse cx="0" cy="-28" rx="10" ry="11" fill="#c0703a"/><ellipse cx="0" cy="-11" rx="13.5" ry="13" fill="#c0703a"/><ellipse cx="-4" cy="-16" rx="5" ry="9" fill="#fff" opacity=".14"/><circle cx="0" cy="-24" r="4.2" fill="#2b1a10"/><rect x="-6" y="-9" width="12" height="3" rx="1.2" fill="#2b1a10"/><g stroke="#f4e9d0" stroke-width=".5"><line x1="-1.5" y1="-84" x2="-1.5" y2="-8"/><line x1="0" y1="-84" x2="0" y2="-8"/><line x1="1.5" y1="-84" x2="1.5" y2="-8"/></g></g>`; }
@@ -11406,7 +11477,7 @@ function homeLive(){
   const e = $('#henergy'); if (e) e.style.width = L.energy + '%'; set('#henergy-v', String(L.energy));
   { const f = fatOf(s), fe = $('#hfat'); if (fe){ fe.style.width = f + '%'; fe.style.background = f >= 88 ? 'var(--bad)' : f >= 70 ? '#eb6834' : '#8b7cf0'; } set('#hfat-v', `${f} · ${fatLabel(f)}`); }
   const stage = $('#hstage'); if (!stage) return;
-  if (!HOME.busy && clockOn() && HOME.light != null && HOME.light !== homeLight(s)) return render();
+  if ((HOME.busy || clockOn()) && HOME.light != null && HOME.light !== homeLight(s)) homeRelight(s);
   const dark = st === 'sleep' ? 0.42 : L.hour >= 18 ? Math.min(0.3, (L.hour - 18)*0.07) : L.hour < 7.5 ? 0.25 : 0;
   stage.style.setProperty('--dark', dark);
   stage.dataset.state = HOME.busy ? 'busy' : st;
@@ -11414,12 +11485,13 @@ function homeLive(){
   if (!HOME.busy && me){
     const [x, y] = hMeAt(S);
     if (st !== 'work'){ me.style.left = (x/HV.vw*100) + '%'; me.style.top = (y/HV.vh*100) + '%'; }
-    me.hidden = st === 'work' || st === 'commute'; if (st === 'sleep') UI.hpos = 'bed';
+    me.hidden = st !== 'free'; if (st === 'sleep') UI.hpos = L.couch ? 'tv' : 'bed';   // asleep, you're drawn in the bed
+    if (HOME.st === 'sleep' && st === 'free' && !flowStill()) me.classList.add('up'); HOME.st = st;
     me.classList.toggle('yawn', yawning(s)); me.classList.toggle('asleep', st === 'sleep');
   }
-  if (away){ away.hidden = st !== 'work' && st !== 'commute'; away.classList.toggle('trip', st === 'commute'); set('#hawayt', hAwayT(S)); set('#hawayb', hAwayB(S)); }
+  if (away){ away.hidden = !isOut(st) || HOME.busy; { const v = $('#hride'), m = COMMUTE_WORD[commuteMode(s)][0]; if (v && v.textContent !== m) v.textContent = m; } away.classList.toggle('trip', st === 'commute'); set('#hawayt', hAwayT(S)); set('#hawayb', hAwayB(S)); }
   const C = st === 'commute' && commuteNow(S), wb = $('#hwork'); if (wb) wb.style.width = (C ? clamp((L.hour - C.from)/(C.at - C.from)*100, 0, 100) : clamp((L.hour - workStart(S))/(workEnd(S) - workStart(S))*100, 0, 100)) + '%';
-  const pz = $('#hpaused'); if (pz) pz.hidden = !!(UI.speed > 0) || L.month >= 12;
+  const pz = $('#hpaused'); if (pz) pz.hidden = !!(UI.speed > 0) || !!UI.hact || L.month >= 12;   // time moves while you're doing something
   set('#hstate', st === 'commute' ? `${COMMUTE_WORD[commuteMode(s)][0]} On the way ⏩` : st === 'work' ? `At ${s.doc && !s.stage ? 'the hospital' : 'work'} ⏩` : st === 'sleep' ? 'Asleep ⏩' : HOME.busy && UI.hact ? `${UI.hact.label} ⏩` : beforeWork(s) ? 'Summer break' : 'Free time');
 }
 function hAwayT(s){ const C = lifeState(s) === 'commute' && commuteNow(s), w = COMMUTE_WORD[commuteMode(s)];
@@ -11436,10 +11508,10 @@ function pPlace(){
   <div class="hstage" id="hstage" data-state="${st}" style="--dark:0">
     <div class="hcam" id="hcam"><div class="hroom" style="--hf:${(setRoom(s), HV.f)};--z:${homeZoom(s)}">${art}
     <div class="hshade" aria-hidden="true"></div>
-    <div class="hme${st === 'sleep' ? ' asleep' : ''}${yawning(s) ? ' yawn' : ''}" id="hme" style="left:${x/HV.vw*100}%;top:${y/HV.vh*100}%" ${st === 'work' || st === 'commute' ? 'hidden' : ''}><div class="hbub" id="hbub" hidden></div><div class="hprop" id="hprop" hidden></div><span class="zz">z z</span>${fullBody(L.look, face)}</div>
+    <div class="hme${st === 'sleep' ? ' asleep' : ''}${yawning(s) ? ' yawn' : ''}" id="hme" style="left:${x/HV.vw*100}%;top:${y/HV.vh*100}%" ${st !== 'free' ? 'hidden' : ''}><div class="hbub" id="hbub" hidden></div><div class="hprop" id="hprop" hidden></div><span class="zz">z z</span>${fullBody(L.look, face)}</div>
     ${homePeople(s)}
     ${homeMenu(s)}</div></div>
-    <div class="haway${st === 'commute' ? ' trip' : ''}" id="haway" ${st === 'work' || st === 'commute' ? '' : 'hidden'}><b id="hawayt">${hAwayT(s)}</b><span id="hawayb">${hAwayB(s)}</span><i class="hwbar"><em id="hwork" style="width:0%"></em></i><button class="btn small" data-act="lunchcall">📞 Lunch break call (12–1 pm)</button>${workLunchPick(s)}</div>
+    <div class="haway${st === 'commute' ? ' trip' : ''}" id="haway" ${st === 'work' || st === 'commute' ? '' : 'hidden'}><b id="hawayt">${hAwayT(s)}</b><span id="hawayb">${hAwayB(s)}</span><i class="hwbar"><em id="hwork" style="width:0%"><u id="hride"></u></em></i><button class="btn small" data-act="lunchcall">📞 Lunch break call (12–1 pm)</button>${workLunchPick(s)}</div>
     <div class="hzoomc" role="group" aria-label="Rooms and zoom">${homeSections(s).map(([k, i, l]) => `<button data-act="hsect" data-k="${k}" title="Go to the ${l.toLowerCase()}" aria-label="Go to the ${l.toLowerCase()}">${i}</button>`).join('')}${outRoom(s) ? `<button class="sec out" data-act="yardopen" title="Go outside">${yardKind(s) === 'balcony' ? '🌇' : '🌳'} ${yardTitle(s)}</button>` : ''}<span class="hz-sep"></span><button data-act="hzoom" data-k="-1" aria-label="Zoom out">−</button><button data-act="hzoom" data-k="0" aria-label="Centre on me">⌖</button><button data-act="hzoom" data-k="1" aria-label="Zoom in">＋</button></div>
     <div class="hud hud-me">
       <div class="hm-top"><span class="av">${avatar(L.look, face)}</span><div><b>${L.name || 'You'}</b><span class="muted small">${workTitle(s).replace(/^./, c => c.toUpperCase())}</span><span class="hm-meta">${s.age} · ${cityOf(s).name} · Ch ${chapterOf(s)} · Wellbeing ${s.happy}</span><button class="iqchip" data-act="hach" title="See your Money IQ skills">Money IQ ${iqLevel(s)} · ${IQ_TITLES[iqLevel(s) - 1]} ›</button></div></div>
@@ -18960,7 +19032,7 @@ document.addEventListener('click', e => {
     olook:()=>openingPick('olook', k), olk:()=>openingPick('olk', k), olt:()=>openingPick('olt', k), olpg:()=>openingPick('olpg', k), ocity:()=>pickFx(a, () => openingPick('ocity', k)), ostep:()=>pickFx(a, () => openingPick('ostep', k)), oset:()=>pickFx(a, () => openingPick('oset', k)), ofinish:()=>openingPick('ofinish', k),
     hperson:()=>homePerson(k), fshopgo:()=>fsOpen('shop'), fst:()=>{ Object.assign(UI.fshop, {tab:k, pg:0, cp:0, try:null}); render(); }, fspg:()=>{ const [w, d] = k.split(':'), F = UI.fshop; if (w === 'i') F.pg = Math.max(0, (F.pg || 0) + Number(d)); else F.cp = Math.max(0, (F.cp || 0) + Number(d)); render(); }, fsk:()=>fsPick(k), fsc:()=>{ const i = k.indexOf(':'), f = k.slice(0, i), c = k.slice(i + 1), F = UI.fshop, W = S.life.look.wear; if (F.try && f === 'bag') F.try.v = c; else W[f] = c; save(); render(); }, fsbuy:()=>fsBuy(), fsback:()=>{ UI.fshop.try = null; render(); }, fsclose:()=>fsClose(), hpriv:()=>toast(`${k}. That's their space, not yours.`), hobj:()=>{ UI.hmenuAt = null; if (k === 'yard' && outRoom(S)){ UI.yard = {at:null}; UI.hmenu = null; render(); return; } UI.hmenu = UI.hmenu === k ? null : k; UI.hphone = false; render(); }, hmenu:()=>{ UI.hmenu = null; render(); }, hdo:()=>homeDo(k, Number(a.dataset.i)),
     hspeed:()=>{ UI.speed = Number(k); if (UI.speed > 0) UI.lastSpeed = UI.speed; CLOCK.last = performance.now(); if (UI.speed > 0 && S.life.tut) S.life.tut.f.played = true; tutCheck(); save(); render(); },
-    hskip:()=>{ if (S.life.month >= 12) return; skipToFree(S); tutCheck(); save(); render(); },
+    hskip:()=>{ if (S.life.month >= 12 || HOME.busy) return; const h0 = absHour(S); skipToFree(S); const woke = (S.life.wokeAt ?? -1) > h0; if (woke){ UI.hpos = 'bed'; HOME.st = 'sleep'; } tutCheck(); save(); render(); if (lifeState(S) === 'free' && !woke) homeArrive(); timePass(h0, absHour(S)); },
     ogstep:()=>{ const [key, j] = String(k).split(':'); UI[key] = Number(j); UI.carRunSay = null; render(); const t = document.querySelector('.tg'); if (t) window.scrollTo({top:Math.max(0, t.getBoundingClientRect().top + window.scrollY - 90), behavior:'smooth'}); },
     advwho:()=>{ UI.advWho = k; render(); }, advpriya:()=>{ UI.tab = 'tax'; UI.taxMode = 'guide'; render(); window.scrollTo({top:0}); }, advfull:()=>{ UI.advMode = 'full'; render(); }, advguide:()=>{ UI.advMode = 'guide'; render(); },
     jesshome:()=>{ UI.homePick = k; const y = window.scrollY; render(); window.scrollTo(0, y); },

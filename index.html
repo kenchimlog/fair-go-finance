@@ -1910,7 +1910,7 @@ html.one .tbar > button.hico.tb-msg span{background:linear-gradient(180deg,#e067
 .ph-wd{display:flex;flex-direction:column;align-items:center;min-width:58px;padding-right:12px;border-right:1px solid color-mix(in oklab,var(--ink) 14%,transparent)}
 .ph-wd b{font-size:1.02rem;white-space:nowrap}.ph-wd small{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d9382c}
 .ph-wn{display:flex;flex-direction:column;gap:2px;font-size:.8rem;font-weight:600;min-width:0}.ph-wn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hphone.hshop{overflow:hidden auto;scrollbar-width:thin}   /* the trip and shop lists have no inner screen to scroll */
+.hphone.hshop{overflow:hidden auto;scrollbar-width:thin}.hphone.hshop > *{flex:none}.hphone.hshop > .phone-top{position:sticky;top:0;z-index:3;background:var(--surface);border-radius:26px 26px 0 0}.hphone.hshop > .fcats{scrollbar-width:none}   /* the trip and shop lists have no inner screen to scroll */
 .hphone .ph-home{flex:1;grid-template-columns:repeat(5,1fr);gap:10px 2px;padding:10px 8px 6px;align-content:start;overflow-y:auto;min-height:0;scrollbar-width:none}
 .hphone .ph-app{gap:5px;border-radius:14px;padding:2px 0}
 .hphone .ph-app .ic{width:52px;height:52px;border-radius:16px;font-size:1.55rem;background:linear-gradient(160deg,var(--g,#f4f1ea,#dfe6ec));box-shadow:0 4px 10px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .12s}
@@ -17593,7 +17593,7 @@ function sceneEnter(o){
 }
 /* flowBefore/flowAfter go around any redraw: something you close fades out instead of vanishing,
    stat bars slide to their new level, and the money at the top counts up or down to its new figure. */
-const FLOW_OUT = ['.hmenu', '.hphone', '.appsheet', '.scrim', '.cele-scrim', '.callscrim', '.hud-iq', '#pcardbox > *'], FLOW = {of:null, bars:{}, nums:{}};
+const FLOW_OUT = ['.hmenu', '.hphone', '.pcwin', '.appsheet', '.scrim', '.cele-scrim', '.callscrim', '.hud-iq', '#pcardbox > *'], FLOW = {of:null, bars:{}, nums:{}};
 const barKey = i => { const box = i.closest('.lm'), l = box && box.querySelector('.top span'); return l ? l.textContent : ''; };
 const flowStill = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Money, Budget and the phone, just before a redraw: where you'd scrolled to, how full the jars and bars were, and which button you were on
@@ -17603,17 +17603,53 @@ const sheetAt = e => e.className.replace(/ ?(bye|pop)/g, '') + (e.classList.cont
 const lvlY = g => Number(g.dataset.y) + (new DOMMatrixReadOnly(getComputedStyle(g).transform)).f;
 const barW = i => i.getBoundingClientRect().width/Math.max(1, i.parentElement.getBoundingClientRect().width)*100;
 const lvlKey = g => { const b = g.closest('[data-k]'); return b ? b.dataset.k : 'jar'; };
+// Furnish, the trip list and the laptop shop: which list is open, and which page of it
+const LISTS = '#app .hphone.hshop:not(.bye), #app .pcwin:not(.bye)', listBox = e => e.classList.contains('pcwin') ? e.querySelector('.pcw-body') : e;
+function listAt(e){
+  if (e.classList.contains('pcwin')){ const U = UI.store || {}; return ['pc', U.view === 'grid' ? 0 : 1, [U.cat, U.view, U.id].join(), STORE_CATS.findIndex(c => c[0] === U.cat)]; }
+  if (UI.hshop) return ['furnish', 0, UI.fcat || 'living', FCATS.findIndex(c => c[0] === (UI.fcat || 'living'))];
+  return UI.tripSel ? ['trip', 1, UI.tripSel.k, 0] : ['trip', 0, UI.tripTab || 'dom', UI.tripTab === 'intl' ? 1 : 0];
+}
+const slideIn = (els, x, y = 0) => els.forEach((e, n) => e.animate([{opacity:0, transform:`translate(${x}px,${y}px)`}, {opacity:1, transform:'none'}], {duration:220, delay:Math.min(n, 7)*18, fill:'backwards', easing:'ease-out'}));
+const roomBits = () => [...document.querySelectorAll('#app .hroom > svg.hsvg:not(.old) > *:not(defs)')];
+function listBefore(){
+  const e = document.querySelector(LISTS), f = document.querySelector('#app .fshop .wd-grid');
+  return {at:e && listBefore.at, top:e ? listBox(e).scrollTop : 0, tabs:e && e.querySelector('.fcats') ? e.querySelector('.fcats').scrollLeft : 0, own:e ? new Set([...e.querySelectorAll('.fitem.own .l b')].map(b => b.textContent)) : null,
+    room:e && e.querySelector('[data-act="hbuy"]') ? new Set(roomBits().map(g => g.outerHTML)) : null, fs:f && listBefore.fs};
+}
+function listAfter(o, still){
+  const e = document.querySelector(LISTS), F = UI.fshop && document.querySelector('#app .fshop .wd-grid'), a = o.at;
+  if (e){
+    const at = listAt(e), box = listBox(e), same = a && a[0] === at[0], here = same && a[1] === at[1] && a[2] === at[2]; listBefore.at = at;
+    if (here) box.scrollTop = o.top;
+    if (same && a[1] === 0 && at[1] === 1) listBefore.back = o.top;   // back from a place or a product: the list is where you left it
+    if (same && a[1] === 1 && at[1] === 0 && listBefore.back) box.scrollTop = listBefore.back;
+    const tabs = e.querySelector('.fcats'), on = tabs && tabs.querySelector('[aria-selected="true"]'); if (on) tabs.scrollLeft = same ? o.tabs : 0;
+    if (on && (on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth || on.offsetLeft < tabs.scrollLeft)) tabs.scrollLeft = on.offsetLeft - 40;
+    if (!still){
+      if (!same && !e.classList.contains('pcwin')) e.animate([{opacity:0, transform:'translate(18%,55%) scale(.4)'}, {opacity:1, offset:.6}, {opacity:1, transform:'none'}], {duration:320, easing:'cubic-bezier(.2,.9,.3,1.15)'});
+      else if (same && !here){ const x = at[1] !== a[1] ? (at[1] > a[1] ? 28 : -28) : at[3] >= a[3] ? 22 : -22; slideIn(at[0] === 'pc' ? [...box.querySelectorAll('.cw > *:not(.cw-top):not(.cw-cats)')] : [...e.children].filter(c => !c.matches('.phone-top, .mtabs, .chips')), x); }
+      if (here && o.own) for (const it of e.querySelectorAll('.fitem.own')) if (!o.own.has(it.querySelector('.l b').textContent)) it.animate([{background:'#ffe08a'}, {}], {duration:1100, easing:'ease-out'});   // just bought
+    }
+    if (o.room && o.own && !still && here && e.querySelectorAll('.fitem.own').length > o.own.size){   // delivered: whatever is new in the drawing drops into the room
+      const bits = roomBits().filter(g => !o.room.has(g.outerHTML)); if (bits.length < 200) for (const g of bits) g.animate([{opacity:0, translate:'0 -46px'}, {translate:'0 0', offset:.6}, {translate:'0 -7px', offset:.78}, {translate:'0 0'}], {duration:620, easing:'ease-in'}); }
+  } else listBefore.at = listBefore.back = null;
+  if (F){ const k = [UI.fshop.tab, UI.fshop.pg || 0], w = o.fs; listBefore.fs = k;
+    if (w && !still && (w[0] !== k[0] || w[1] !== k[1])){ const i = t => FS_TABS.findIndex(x => x[0] === t); slideIn([...F.children], (w[0] === k[0] ? k[1] > w[1] : i(k[0]) > i(w[0])) ? 24 : -24); }
+  } else listBefore.fs = null;
+}
 function sheetBefore(){
-  const e = sheetNow(), p = phoneNow(), o = {}, f = document.activeElement, top = q => { const x = document.querySelector('#app ' + q); return x ? x.scrollTop : 0; };
+  const e = sheetNow(), p = phoneNow(), o = {list:listBefore()}, f = document.activeElement, top = q => { const x = document.querySelector('#app ' + q); return x ? x.scrollTop : 0; };
   if (e) o.sheet = {e, app:e.className, at:sheetBefore.at, tops:['.appsheet:not(.bye)', '.appsheet:not(.bye) .bmid', '.appsheet:not(.bye) .bmove'].map(q => [q, top(q)]), det:(e.querySelector('.mdetail h3') || {}).textContent,
     lvl:new Map([...e.querySelectorAll('.lvl')].map(g => [lvlKey(g), lvlY(g)])), bars:[...e.querySelectorAll('.bbar i')].map(barW)};
   if (p){ const to = UI.hphone ? UI.phoneTab || 'home' : '', from = p.dataset.tab, R = p.getBoundingClientRect(), ic = from === 'home' && to !== 'home' && p.querySelector(`.ph-app[data-k="${to}"] .ic`), I = ic && ic.getBoundingClientRect();
     if (from === 'home') sheetBefore.homeTop = top('.hphone .ph-home');
     o.phone = {e:p, tab:from, at:sheetBefore.phAt, top:top('.hphone .ph-screen'), icon:I ? [I.left + I.width/2 - R.left - p.clientLeft, I.top + I.height/2 - R.top - p.clientTop] : null}; }
-  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone')) o.focus = [f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d];
+  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin')) o.focus = [f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d];
   return o;
 }
 function sheetAfter(o, still){
+  if (o.list) listAfter(o.list, still);
   const e = sheetNow(), p = phoneNow(), a = o.sheet, b = o.phone;
   if (e){
     const at = sheetAt(e), same = a && a.app === e.className; sheetBefore.at = at;

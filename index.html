@@ -1432,7 +1432,7 @@ button.iqchip{border:0;cursor:pointer;font:inherit;font-weight:800}
 .airhot{position:absolute;top:82%;transform:translate(-50%,0);pointer-events:auto;display:flex;align-items:center;gap:5px;white-space:nowrap;border:2px solid #fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;font-weight:800;background:color-mix(in oklab,var(--surface) 92%,transparent);color:var(--ink);cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.2);transition:transform .15s}
 .airhot:hover{transform:translate(-50%,-3px);border-color:var(--accent)}
 .airhot.on{background:var(--ink);color:var(--bg)}
-.airme{position:absolute;top:78.3%;width:4.2%;transform:translate(-50%,-100%);transition:left .6s linear;pointer-events:none;z-index:1}
+.airme{position:absolute;top:78.3%;width:4.2%;transform:translate(-50%,-100%);transition:left var(--walk,.6s) linear;pointer-events:none;z-index:1}
 .airme svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .airme.left svg{transform:scaleX(-1)}
 .airme.walking svg{animation:hbob .3s ease-in-out infinite alternate}
@@ -1441,6 +1441,7 @@ button.iqchip{border:0;cursor:pointer;font:inherit;font-weight:800}
 .air.terminal .air-panel.compact.lside{left:12px;right:auto}
 .air-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;background:color-mix(in oklab,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;white-space:nowrap}
 .air-panel .x{background:none;border:0;font-size:1.4rem;cursor:pointer;color:var(--muted)}
+@media (max-width:760px){.air-top:has(> .btn) > .muted{display:none}.air-top > .btn{white-space:nowrap;flex:none}}
 @media (max-width:760px){.airhot{font-size:.8rem;padding:3px 6px}.airhot span{display:none}.air-hint{white-space:normal;width:80%}}
 .bpass{display:flex;justify-content:space-between;gap:10px;background:linear-gradient(90deg,#fff 0 72%,#f3f6fb 72%);color:#1d2a3a;border:1px solid #c9d4e2;border-left:6px solid #2a78d6;border-radius:10px;padding:8px 12px;margin:0 12px}
 .bpass small{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#6b7a8c}
@@ -1703,7 +1704,7 @@ html.one .strip .stat{flex:none}
 .air.yard.iso .yhot .t{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s,margin .25s;font-weight:800}
 .air.yard.iso .yhot:hover,.air.yard.iso .yhot.on,.air.yard.iso .yhot:focus-visible{z-index:3}
 .air.yard.iso .yhot:hover .t,.air.yard.iso .yhot.on .t,.air.yard.iso .yhot:focus-visible .t{max-width:160px;margin-left:5px}
-.air.yard.iso .airme.yme{width:3.4%;transform:translate(-50%,-96%);transition:left .6s ease-in-out,top .6s ease-in-out}
+.air.yard.iso .airme.yme{width:3.4%;transform:translate(-50%,-96%);transition:left var(--walk,.6s) linear,top var(--walk,.6s) linear}
 .air.yard.iso .hsmoke path{animation:hsteam 1.8s ease-out infinite}
 /* the town map is one game screen: buttons float in its corners, and a building's details only show while you point at it */
 html.one #panel:has(> .tbar){position:relative}
@@ -14726,21 +14727,32 @@ function airScene(){
     <div class="air-top"><b>🛫 ${ap.name}</b><span class="muted small">${dateLabel(s)} · ${timeLabel(L.hour)}</span>${airClock(s)}<button class="x" data-act="airclose" aria-label="Leave the airport">×</button></div>
     ${airPanel(s)}</div></div>`;
 }
+// walk across the terminal, the lounge or the yard at a steady pace, then do something. Tapping elsewhere on the way just changes where you're going
+function airStroll(x, y, go){
+  const me = $('#airme'); clearTimeout(airStroll.t);
+  if (!me || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  const box = me.parentElement.getBoundingClientRect(), c = getComputedStyle(me), x0 = parseFloat(c.left)/box.width*100, y0 = parseFloat(c.top)/box.height*100, d = Math.hypot(x - x0, y == null ? 0 : (y - y0)*box.height/box.width);
+  if (!(d > .6)) return go();
+  const P = $('.air > .air-panel:not(.bye)'); if (P){ P.classList.add('bye'); P.inert = true; }   // out of the way, so you can see where you're going
+  const ms = clamp(d*26, 300, 1500), at = UI.air || UI.yard; me.style.setProperty('--walk', ms + 'ms'); me.classList.toggle('left', x < x0); me.classList.add('walking');
+  for (const b of document.querySelectorAll('.airhot')) b.classList.remove('on');
+  me.style.left = x + '%'; if (y != null) me.style.top = y + '%';
+  airStroll.t = setTimeout(() => { if (at === (UI.air || UI.yard)) go(); }, ms + 40);   // not if you've left in the meantime
+}
 // walk across the terminal, then open whatever's there
 const AIRSIDE = ['shop', 'cafe', 'lounge', 'gate'];
 function airWalk(k){
   const A = UI.air;
   // no boarding pass: you get stopped at security
+  A.stop = false;
   if (AIRSIDE.includes(k) && !A.ticket){ if (A.at === 'security' && A.panel === 'nopass') return; k = 'security'; A.stop = true; }
-  const me = $('#airme'), go = () => { const stop = A.stop; A.stop = false; A.at = k;
+  const go = () => { const stop = A.stop; A.stop = false; A.at = k;
     if (stop) A.panel = 'nopass';
     else if ((AIRSIDE.includes(k) || k === 'security') && A.ticket && !A.cleared) return secStart(k);
     else A.panel = k;
     if (k === 'checkin') A.cleared = false;
     save(); render(); };
-  if (!me || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
-  const from = parseFloat(me.style.left), to = airZoneX(k)/12; me.classList.toggle('left', to < from); me.classList.add('walking');
-  me.style.left = to + '%'; setTimeout(go, 650);
+  airStroll(airZoneX(k)/12, null, go);
 }
 function airTicket(s, tk){ return tk.intl ? (() => { const q = intlQuote(s, tk.k, tk.mul || 1); return {name:INTL[tk.k].name, icon:INTL[tk.k].flag, code:'', q, total:q.total, cls:q.cls}; })()
   : (() => { const q = tripQuote(s, tk.k, tk.mul || 1); return {name:CITIES[tk.k].name, icon:q.fam ? '🏡' : '✈️', code:(AIRPORTS[tk.k] || {}).code || '', q, total:q.total, cls:q.F.cls}; })(); }
@@ -15159,7 +15171,7 @@ function loungeHot(s){
 }
 function loungePanel(s){
   const A = UI.air, z = A.lpanel, paid = A.paid || 0, saved = A.saved || 0, d = A.drinks || 0;
-  const tally = `Value so far: <b>${money(saved)}</b>${paid ? ` · day pass ${money(paid)} · ${saved >= paid ? '<span class="good">paid for itself</span>' : `${money(paid - saved)} to break even`}` : ' · free entry'}${d ? ` · 🍷 ${d} drink${d > 1 ? 's' : ''}` : ''}`;
+  const tally = `Value so far: <b data-count="l-saved" data-n="${saved}">${money(saved)}</b>${paid ? ` · day pass ${money(paid)} · ${saved >= paid ? '<span class="good">paid for itself</span>' : `${money(paid - saved)} to break even`}` : ' · free entry'}${d ? ` · 🍷 ${d} drink${d > 1 ? 's' : ''}` : ''}`;
   if (!z) return `<div class="air-hint">Tap anything to walk over. ${tally}</div>`;
   const M = loungeMenu(s, z), side = lZoneX(z) > 600 ? ' lside' : '';
   return `<div class="air-panel compact${side}"><div class="row" style="justify-content:space-between"><h3>${M.title}</h3><button class="x" data-act="lzone" data-k="" aria-label="Close">×</button></div><p class="small ink2">${M.note}</p>
@@ -15169,10 +15181,7 @@ function loungePanel(s){
     <p class="small muted">${tally}</p></div>`;
 }
 function loungeWalk(k){
-  const me = $('#airme'), go = () => { UI.air.lat = k; UI.air.lpanel = k; render(); };
-  if (!me || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
-  const from = parseFloat(me.style.left), to = lZoneX(k)/12; me.classList.toggle('left', to < from); me.classList.add('walking');
-  me.style.left = to + '%'; setTimeout(go, 650);
+  airStroll(lZoneX(k)/12, null, () => { UI.air.lat = k; UI.air.lpanel = k; render(); });
 }
 function loungeDo(key){
   const s = S, A = UI.air, [z, i] = key.split(':'), it = loungeMenu(s, z).items[+i]; if (!it) return;
@@ -17011,7 +17020,7 @@ function loungeAnim(){
   const steam = [0, 1, 2].map(i => `<path d="M${98 + i*12} 300 q-6 -10 0 -20 t0 -20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;.6;0" dur="3s" begin="-${i}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 6;0 -10" dur="3s" begin="-${i}s" repeatCount="indefinite"/></path>`).join('');
   const plane = `<clipPath id="lwin"><rect x="672" y="78" width="176" height="284"/></clipPath><g clip-path="url(#lwin)"><g><animateMotion dur="14s" repeatCount="indefinite" path="M640 330 L740 322 Q800 300 880 220"/><g transform="scale(.6)"><path d="M-40 0 h70 q14 0 18 -8 l-10 -3 h-70 q-14 0 -14 6z" fill="#f6f6f6"/><path d="M-30 -6 L-40 -28 h12 l16 22z" fill="#1b6a55"/></g></g>
     <g><animateTransform attributeName="transform" type="translate" from="-260 0" to="0 0" dur="20s" repeatCount="indefinite"/><rect x="672" y="336" width="60" height="6" fill="#f2d27a" opacity=".7"/><rect x="772" y="336" width="60" height="6" fill="#f2d27a" opacity=".7"/><rect x="872" y="336" width="60" height="6" fill="#f2d27a" opacity=".7"/></g></g>`;
-  const board = `<g transform="translate(560 -40)"><rect width="150" height="40" rx="4" fill="#14181c"/><text x="75" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd23f" font-family="monospace">GATE 12</text><text x="75" y="31" text-anchor="middle" font-size="10" font-weight="900" fill="#4be38b" font-family="monospace"><animate attributeName="opacity" values="1;1;.2;1" dur="2s" repeatCount="indefinite"/>${UI.air && UI.air.ticket && airLeft(S, UI.air.ticket) <= 0.5 ? 'NOW BOARDING' : 'ON TIME'}</text></g>`;
+  const board = `<g transform="translate(685 88)"><rect width="150" height="40" rx="4" fill="#14181c"/><text x="75" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd23f" font-family="monospace">GATE 12</text><text x="75" y="31" text-anchor="middle" font-size="10" font-weight="900" fill="#4be38b" font-family="monospace"><animate attributeName="opacity" values="1;1;.2;1" dur="2s" repeatCount="indefinite"/>${UI.air && UI.air.ticket && airLeft(S, UI.air.ticket) <= 0.5 ? 'NOW BOARDING' : 'ON TIME'}</text></g>`;
   return steam + plane + board;
 }
 
@@ -17168,9 +17177,8 @@ function yardScene(){
 }
 function yardGo(k){
   const Y = UI.yard; if (!Y) return; if (!k){ Y.at = null; return render(); }
-  const P = yardSpotPos(S)[k], me = $('#airme'), go = () => { Y.at = k; render(); };
-  if (!me || !P || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
-  me.classList.toggle('left', P.me[0] < parseFloat(me.style.left)); me.classList.add('walking'); me.style.left = P.me[0] + '%'; me.style.top = P.me[1] + '%'; setTimeout(go, 650);
+  const P = yardSpotPos(S)[k], go = () => { Y.at = k; render(); };
+  if (!P) return go(); airStroll(P.me[0], P.me[1], go);
 }
 
 // quick jumps between parts of your place
@@ -17593,7 +17601,7 @@ function sceneEnter(o){
 }
 /* flowBefore/flowAfter go around any redraw: something you close fades out instead of vanishing,
    stat bars slide to their new level, and the money at the top counts up or down to its new figure. */
-const FLOW_OUT = ['.hmenu', '.hphone', '.pcwin', '.appsheet', '.scrim', '.cele-scrim', '.callscrim', '.hud-iq', '#pcardbox > *'], FLOW = {of:null, bars:{}, nums:{}};
+const FLOW_OUT = ['.hmenu', '.hphone', '.pcwin', '.air-panel', '.appsheet', '.scrim', '.cele-scrim', '.callscrim', '.hud-iq', '#pcardbox > *'], FLOW = {of:null, bars:{}, nums:{}};
 const barKey = i => { const box = i.closest('.lm'), l = box && box.querySelector('.top span'); return l ? l.textContent : ''; };
 const flowStill = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Money, Budget and the phone, just before a redraw: where you'd scrolled to, how full the jars and bars were, and which button you were on
@@ -17638,18 +17646,37 @@ function listAfter(o, still){
     if (w && !still && (w[0] !== k[0] || w[1] !== k[1])){ const i = t => FS_TABS.findIndex(x => x[0] === t); slideIn([...F.children], (w[0] === k[0] ? k[1] > w[1] : i(k[0]) > i(w[0])) ? 24 : -24); }
   } else listBefore.fs = null;
 }
+// the airport, lounge and yard: the panel keeps its place, and whatever moves in the background (people, planes, bags) carries on instead of starting again
+const clocks = () => [...document.querySelectorAll('#app svg')].filter(v => !v.ownerSVGElement && !v.closest('.bye, .old') && v.querySelector('animate, animateTransform, animateMotion'));
+const clockKey = v => (v.getAttribute('class') || '') + '|' + (v.getAttribute('viewBox') || '') + '|' + (v.closest('.air') ? airWhere() : '');
+const airWhere = () => UI.air ? 'air' + (UI.air.view || '') : UI.yard ? 'yard' : '';
+const airAt = () => UI.air ? UI.air.view === 'lounge' ? ['lounge', UI.air.lpanel, ''] : ['hall', UI.air.panel, UI.air.tab || 'dom'] : UI.yard ? ['yard', UI.yard.at, ''] : null;
+function airBefore(){
+  const P = document.querySelector('#app .air > .air-panel:not(.bye)'), t = {}; for (const v of clocks()){ const k = clockKey.last ? clockKey.last.get(v) : null; if (k && !(k in t)) t[k] = v.getCurrentTime(); }
+  return {at:airBefore.at, open:!!P, top:P ? P.scrollTop : 0, t};
+}
+function airAfter(o, still){
+  clockKey.last = new Map(); const used = {}; for (const v of clocks()){ const k = clockKey(v); clockKey.last.set(v, k); if (o.t[k] != null && !used[k]){ used[k] = 1; try { v.setCurrentTime(o.t[k]); } catch(e){} } }
+  const at = airAt(), P = document.querySelector('#app .air > .air-panel:not(.bye)'), a = o.at; airBefore.at = at; if (!P || !at) return;
+  const same = a && a[0] === at[0] && a[1] === at[1] && o.open;
+  if (same && a[2] === at[2]) P.scrollTop = o.top;
+  if (still) return;
+  if (same && a[2] !== at[2]) slideIn([...P.children].slice([...P.children].findIndex(c => c.matches('.mtabs')) + 1), at[2] === 'intl' ? 24 : -24);
+  else if (!same) P.animate([{opacity:0, transform:'translateY(18px) scale(.97)'}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.85,.3,1)'});
+}
 function sheetBefore(){
-  const e = sheetNow(), p = phoneNow(), o = {list:listBefore()}, f = document.activeElement, top = q => { const x = document.querySelector('#app ' + q); return x ? x.scrollTop : 0; };
+  const e = sheetNow(), p = phoneNow(), o = {list:listBefore(), air:airBefore()}, f = document.activeElement, top = q => { const x = document.querySelector('#app ' + q); return x ? x.scrollTop : 0; };
   if (e) o.sheet = {e, app:e.className, at:sheetBefore.at, tops:['.appsheet:not(.bye)', '.appsheet:not(.bye) .bmid', '.appsheet:not(.bye) .bmove'].map(q => [q, top(q)]), det:(e.querySelector('.mdetail h3') || {}).textContent,
     lvl:new Map([...e.querySelectorAll('.lvl')].map(g => [lvlKey(g), lvlY(g)])), bars:[...e.querySelectorAll('.bbar i')].map(barW)};
   if (p){ const to = UI.hphone ? UI.phoneTab || 'home' : '', from = p.dataset.tab, R = p.getBoundingClientRect(), ic = from === 'home' && to !== 'home' && p.querySelector(`.ph-app[data-k="${to}"] .ic`), I = ic && ic.getBoundingClientRect();
     if (from === 'home') sheetBefore.homeTop = top('.hphone .ph-home');
     o.phone = {e:p, tab:from, at:sheetBefore.phAt, top:top('.hphone .ph-screen'), icon:I ? [I.left + I.width/2 - R.left - p.clientLeft, I.top + I.height/2 - R.top - p.clientTop] : null}; }
-  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin')) o.focus = [f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d];
+  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin, .air')) o.focus = [f.closest('.air') ? '.air' : f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d];
   return o;
 }
 function sheetAfter(o, still){
   if (o.list) listAfter(o.list, still);
+  if (o.air) airAfter(o.air, still);
   const e = sheetNow(), p = phoneNow(), a = o.sheet, b = o.phone;
   if (e){
     const at = sheetAt(e), same = a && a.app === e.className; sheetBefore.at = at;

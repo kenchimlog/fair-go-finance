@@ -96,6 +96,8 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .section+.section{border-top:1px solid var(--line);padding-top:20px}
+.grid2 > .section+.section{border-top:0;padding-top:0}
+.modal .grid2{align-items:start}
 .grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .grid2.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
@@ -148,6 +150,7 @@ button.choice:hover{border-color:var(--accent)}
 .split{height:14px;border-radius:7px;overflow:hidden;display:flex;gap:2px;background:var(--surface)}
 .split i{display:block;height:100%}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}
+.kv > b:last-child{white-space:nowrap;text-align:right}
 .kv span:last-child{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row>*{min-width:0}
@@ -177,10 +180,13 @@ button.choice:hover{border-color:var(--accent)}
 /* modal */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) 16px 24px}
 .modal{background:var(--surface);color:var(--ink);border-radius:16px;max-width:760px;width:100%;box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column;gap:18px;margin:auto 0;min-width:0}
-.modal.wide{max-width:900px}
+.modal[data-rep]{overflow-x:clip}
+.modal.wide{max-width:900px}.repbody{display:flex;flex-direction:column;gap:18px;min-width:0}
 .modal .lead{font-size:1.05rem;color:var(--ink-2);max-width:62ch}
 .modal-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.evcard{border-left:4px solid var(--wattle);padding-left:14px}
+.ev-t{font-family:var(--f-display);font-size:1.2em;line-height:1.25}.ev-rates{color:var(--muted);font-size:.84em}.vscene.ev .sc-say{max-height:36vh}
+.sc-paper{position:absolute;z-index:3;left:3%;top:15%;width:43%;max-height:80%;overflow:auto;box-sizing:border-box;background:#fffdf6;border:1px solid #d9d2bd;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:10px 18px;font-size:.88rem;scrollbar-width:thin;--surface:#fffdf6;--ink:#14231c;--ink-2:#34433b;--muted:#56645d;--line:#d9d2bd;--good:#17784a;--bad:#b63a27;color:var(--ink);animation:rise .3s ease-out}.sc-paper .slip{background:none;border:0;margin:0;padding:0}.sc-paper .ledger + .ledger{margin-top:12px}.sc-paper .ledger td:last-child{white-space:normal}
+.vscene.paper .sc-npc{left:78%;bottom:4%}.vscene.paper .sc-bub{right:3%;width:48%;top:5%}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before{left:58%}.vscene.paper .sc-says{left:48%;bottom:6%;max-width:24%}.vscene.paper .sc-say{min-height:3.4em}.ps-n{display:block;font-weight:800;color:var(--muted)}
 .choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .notice{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
 .notice-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:6px}
@@ -742,7 +748,7 @@ details.why[open] summary{margin-bottom:4px}
 .haway.trip .btn,.haway.trip .hlunch{display:none}
 .wx-tip{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:.85rem}
 .wx-week{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 10px 8px}
-.wx-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;background:var(--bg);font-size:.8rem}.wx-day .wx-i{font-size:1.3rem}.wx-day small{color:var(--muted);font-size:.7rem;text-align:center}
+.wx-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;background:var(--bg);font-size:.8rem}.wx-day .wx-i{font-size:1.3rem}.wx-t{white-space:nowrap;color:var(--muted)}.wx-t b{color:var(--ink)}.wx-day small{color:var(--muted);font-size:.7rem;text-align:center}
 .town.raining::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(200,220,255,.35) 9px 10px,transparent 10px 22px);background-size:200px 200px;animation:wxrain .5s linear infinite;mix-blend-mode:screen}
 .town.raining{filter:saturate(.8) brightness(.93)}
 .glint{transform-box:fill-box;transform-origin:center;animation:glint 2.4s ease-in-out infinite}.glint:nth-of-type(2n){animation-delay:1.1s}@keyframes glint{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.1)}}@media (prefers-reduced-motion:reduce){.glint{animation:none;opacity:.8}}
@@ -963,7 +969,15 @@ svg .tut-point{pointer-events:none}svg .tp-hand{animation:tpoint .7s ease-in-out
 @media (prefers-reduced-motion: reduce){.tut-glow{animation:tglow 1.1s ease-in-out infinite}span.tut-point,svg .tp-hand{animation:none}}
 button.tut-glow,.btn.tut-glow,.spd.tut-glow{outline:3px solid #2a9d8f;outline-offset:2px}
 @keyframes tglow{0%,100%{filter:drop-shadow(0 0 2px rgba(42,157,143,.6))}50%{filter:drop-shadow(0 0 14px rgba(42,157,143,1)) brightness(1.1)}}
-.hpaused{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:5;background:#14231c;color:#fff;border-radius:999px;padding:5px 14px;font-size:.8rem;font-weight:700;opacity:.85;pointer-events:none}
+.hpaused{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:5;background:#14231c;color:#fff;border-radius:999px;padding:5px 14px;font-size:.8rem;font-weight:700;opacity:.85;pointer-events:none}
+.hshift{position:relative;width:240px;max-width:100%;margin:5px 0 2px;border-radius:10px;overflow:hidden;line-height:0}.hshift svg{display:block;width:100%;height:auto}.hshift > svg.was{position:absolute;left:0;top:0}
+.hshift small{position:absolute;left:6px;top:5px;font-size:.7rem;font-weight:800;line-height:1.2;color:#14231c;background:rgba(255,255,255,.88);border-radius:999px;padding:2px 8px}
+.shwalk{animation:shwalk 9s linear infinite}.shflip{transform-box:fill-box;transform-origin:center;animation:shflip 9s steps(1,end) infinite}.shnod{animation:shnod 2.6s ease-in-out infinite}
+@keyframes shwalk{0%{transform:translateX(66px)}44%,50%{transform:translateX(148px)}94%,100%{transform:translateX(66px)}}@keyframes shflip{0%,100%{transform:none}50%{transform:scaleX(-1)}}@keyframes shnod{50%{transform:translateY(-1.2px)}}
+.trfar{animation:trgo 26s linear infinite}.trnear{animation:trgo 7s linear infinite}.trroad{animation:trgo 3.2s linear infinite}.trrain{animation:trrain .9s linear infinite}@keyframes trgo{to{transform:translateX(-240px)}}@keyframes trrain{to{transform:translateY(84px)}}
+@media (prefers-reduced-motion:reduce){.trfar,.trnear,.trroad,.trrain{animation:none}}
+.shbeat{stroke-dasharray:100;animation:shbeat 1.6s linear infinite}@keyframes shbeat{from{stroke-dashoffset:100}70%,to{stroke-dashoffset:0}}.shtype{stroke-dasharray:100;animation:shtype 4s linear infinite}@keyframes shtype{from{stroke-dashoffset:100}40%,to{stroke-dashoffset:0}}.shsteam{animation:shsteam 2.4s ease-in-out infinite}@keyframes shsteam{0%{opacity:0;transform:translateY(2px)}50%{opacity:.9}to{opacity:0;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.shwalk,.shflip,.shnod,.shbeat,.shtype,.shsteam{animation:none}.shwalk{transform:translateX(100px)}.shbeat,.shtype{stroke-dasharray:none}}
 .hwbar{display:block;width:180px;height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:4px}
 @media (prefers-reduced-motion:no-preference){.hbreath{animation:hbreath 3.6s ease-in-out infinite;transform-origin:0 9px}@keyframes hbreath{50%{transform:scaleY(1.09)}}
 .hme.up > svg{animation:hup .6s ease-out;transform-origin:50% 100%}@keyframes hup{0%{transform:scaleY(.82);opacity:0}55%{transform:scaleY(1.05);opacity:1}100%{transform:none}}}
@@ -1494,6 +1508,7 @@ html.one .bboard .bkt{padding-top:6px;padding-bottom:6px}
 html.one #panel:has(> .tg){overflow:hidden;padding:0;border:0;background:none;box-shadow:none}
 html.one .tg{flex:1;min-height:0;height:100%;position:relative;display:block;background:#1c232b;border-radius:18px;overflow:hidden;container-type:size}
 html.one .tg > .tg-stage{position:absolute;inset:0;margin:auto;width:min(100cqw,100cqh*960/420);height:auto;max-height:100%;aspect-ratio:960/420;border:0;border-radius:0;box-shadow:none}
+@media (min-width:761px) and (min-height:501px){html.one .tg > .tg-stage{width:100%;height:100%}html.one .tg > .tg-stage .sc-me,html.one .tg > .tg-stage .sc-npc{bottom:9%;width:min(12cqw,20cqh)}}
 html.one .tg .sc-bub{top:4%;left:3%;right:auto;width:min(42%,520px);font-size:.86rem;max-height:none}
 html.one .tg .sc-bub::after,html.one .tg .sc-bub::before{left:70%}
 html.one .tg .sc-say{max-height:none}
@@ -1518,6 +1533,7 @@ html.one #panel:has(> .in-scene) > .in-scene .sc-bub{max-height:none}
 html.one #panel:has(> .in-scene){display:flex;flex-direction:column;overflow:hidden;padding:0;border:0;background:none;box-shadow:none;position:relative}
 html.one #panel > .in-scene{flex:1;min-height:0;position:relative;margin:0;display:grid;place-items:center;background:#1c232b;border-radius:18px;overflow:hidden;container-type:size}
 html.one #panel > .in-scene > .in-stage{width:min(100cqw,100cqh*960/450);max-height:none;aspect-ratio:960/450;border-radius:0}
+@media (min-width:761px) and (min-height:501px){html.one #panel > .in-scene > .in-stage{width:100cqw;height:100cqh;aspect-ratio:auto;border:0}#panel > .in-scene > .in-stage .sc-me,#panel > .in-scene > .in-stage .sc-npc{width:min(13cqw,20cqh);bottom:15%}}   /* fill the screen, no dark bands */
 html.one #panel > .in-scene > .in-bar{position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:auto;max-width:calc(100% - 24px);box-sizing:border-box;background:color-mix(in oklab,var(--surface) 94%,transparent);box-shadow:0 10px 26px rgba(0,0,0,.28);margin:0}
 html.one #panel > .in-scene > .in-others{display:none}
 html.one #panel > .in-scene > .in-bar{padding:8px}
@@ -1551,7 +1567,7 @@ html.one .vscene{max-width:min(1000px,calc(50vh*960/450),100%)}
 .hb-next{display:flex;gap:10px;font-size:.8rem;opacity:.9;white-space:nowrap}
 .haway .btn{margin-top:6px;pointer-events:auto}
 @media (max-width:900px){.haway{width:max-content;max-width:min(300px,86%);box-sizing:border-box}}
-@media (max-width:760px){.haway{top:54%}}@media (max-height:500px){.haway{top:auto;bottom:8px;left:calc(50% + 74px);transform:translateX(-50%);padding:6px 12px}}
+@media (max-width:760px){.haway{top:54%}}@media (max-height:500px){.hshift{display:none}.haway{top:auto;bottom:8px;left:calc(50% + 74px);transform:translateX(-50%);padding:6px 12px}}
 .hlunch{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px;pointer-events:auto;max-width:330px;text-align:center}
 .hlunch small{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:.68rem}
 .hlunch .seg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
@@ -1682,9 +1698,9 @@ html.one .strip .stat{flex:none}
 .dp-head{display:flex;justify-content:space-between;align-items:flex-start}.dp-head small{display:block;color:var(--ink-2)}
 .dayplan .x{background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--muted)}
 .dp-chips{display:flex;flex-wrap:wrap;gap:4px}.dp-chips .chip{font-size:.8rem}
-.dp-list{display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:52px;padding-left:0}
-.dp-row{display:grid;grid-template-columns:54px 24px 1fr;align-items:center;gap:4px;margin-left:-56px;padding:5px 6px 5px 0;font-size:.82rem;border-radius:8px;position:relative}
-.dp-t{text-align:right;font-weight:800;font-size:.8rem;line-height:1.1;padding-right:6px}.dp-t small{display:block;font-weight:600;color:var(--muted)}
+.dp-list{display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:72px;padding-left:0}
+.dp-row{display:grid;grid-template-columns:74px 24px 1fr;align-items:center;gap:4px;margin-left:-76px;padding:5px 6px 5px 0;font-size:.82rem;border-radius:8px;position:relative}
+.dp-t{white-space:nowrap;text-align:right;font-weight:800;font-size:.8rem;line-height:1.1;padding-right:6px}.dp-t small{display:block;font-weight:600;color:var(--muted)}
 .dp-i{text-align:center}
 .dp-row.work .dp-l{font-weight:700}.dp-row.work{background:color-mix(in oklab,#2a78d6 9%,transparent)}
 .dp-row.free .dp-l{color:#3f9a5c;font-weight:700}
@@ -1732,8 +1748,8 @@ html.one .dock{bottom:20px}
 html.one .st-nav{bottom:90px}
 html.one .pcard{bottom:148px}   /* above the street selector and the app bar */
 html.one .tbar #mapinfo{bottom:140px}
-html.one #panel > .in-scene > .in-bar{bottom:90px}
-html.one .tg > .tg-card{bottom:90px}
+html.one #panel > .in-scene > .in-bar{bottom:104px}
+html.one .tg > .tg-card{bottom:104px}
 .in-sheet{bottom:90px}
 .appsheet{bottom:90px}
 .dayplan{max-height:calc(100% - 160px)}
@@ -1752,7 +1768,9 @@ html.one .tg > .tg-card{bottom:90px}
 .ps-mel .av{width:46px;flex:none}
 .ps-bub{position:relative;flex:1;background:color-mix(in oklab,var(--accent) 8%,var(--surface));border:1px solid var(--line);border-radius:14px;padding:8px 12px;animation:bubIn .25s ease-out}
 .ps-bub small{display:block;font-weight:800;font-size:.8rem;color:var(--muted)}
-.ps-bub p{margin:2px 0 0;font-size:.95rem;line-height:1.4}
+.ps-bub p{margin:2px 0 0;font-size:.95rem;line-height:1.4;min-height:4.2em}
+@media (prefers-reduced-motion:no-preference){.slip > .kv{animation:slipIn .28s ease-out backwards}.slip > .kv:nth-child(2){animation-delay:.06s}.slip > .kv:nth-child(3){animation-delay:.12s}.slip > .kv:nth-child(4){animation-delay:.18s}.slip > .kv:nth-child(5){animation-delay:.24s}.slip > .kv:nth-child(n+6){animation-delay:.3s}@keyframes slipIn{from{opacity:0;transform:translateY(6px)}}}
+@media (min-width:761px){.hstage .hud-me:not(.mini) .needs .fatm{grid-column:1/-1}}
 .ps-i{margin-right:6px}
 /* conversation choices: the title keeps its width, time and energy chips wrap below, and descriptions stay short */
 /* quick start: everything on one screen */
@@ -2244,6 +2262,7 @@ html.one #panel:has(> .in-sheet.open) > .in-scene > .in-bar,html.one #panel:has(
 .vscene .sc-bub,.vscene .sc-bub.think,.vscene .sc-bub.call,.vscene .sc-bub.aim{order:2;position:relative;left:auto !important;right:auto !important;top:auto !important;width:100% !important;flex:none;box-sizing:border-box;font-size:.95rem}
 .vscene .sc-say{max-height:24dvh}
 .vscene .sc-bub:not(.think)::after,.vscene .sc-bub:not(.think)::before{left:72% !important}
+.vscene .sc-paper{order:3;position:relative;left:auto;top:auto;width:100%;max-height:none;flex:0 1 auto;min-height:0;font-size:.88rem;padding:10px 14px}.vscene.paper .sc-npc{display:none}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before,.vscene.paper .sc-says::before,.vscene.paper .sc-says::after{display:none}
 .vscene .sc-bub.think::after{left:46%}.vscene .sc-bub.think::before{display:none}
 .vscene .sc-says{order:4;position:relative;left:auto !important;right:auto !important;bottom:auto !important;top:auto !important;margin-top:auto;width:100%;max-width:none !important;max-height:44dvh !important;box-sizing:border-box;flex:0 1 auto;min-height:0}
 .vscene .sc-says::before,.vscene .sc-says::after,.og .o-says::before,.og .o-says::after{left:var(--rt,22%);right:auto;top:-15px;bottom:auto;border:14px solid transparent;border-bottom-color:var(--ink);border-top:0}
@@ -2348,6 +2367,8 @@ html.one #panel:has(> .in-sheet.open) > .in-scene > .in-bar{visibility:hidden}
 .vscene .sc-says{max-height:62dvh !important;width:40%;max-width:none !important}.vscene .sc-says .btn,.vscene .sc-says .eyebrow{white-space:nowrap}
 .vscene:has(.sc-bub.aim):not(.flip) .sc-says{left:auto !important;right:var(--sr) !important}.vscene.flip:has(.sc-bub.aim) .sc-says{right:auto !important;left:var(--sl) !important}   /* a visitor's bubble points at them, so your replies move to the edge */
 .vscene .sc-who small{display:none}
+.vscene.ev .sc-bub.think{left:var(--sl) !important;top:52px !important;width:52% !important;box-sizing:border-box}.vscene.ev .sc-say{max-height:calc(100dvh - 78px);padding:8px 12px;font-size:.84rem;line-height:1.35}.vscene.ev .sc-says{left:auto !important;right:var(--sr) !important;width:42%;max-height:calc(100dvh - 16px) !important}.vscene.ev .sc-me{left:46% !important}.vscene.ev .sc-bub::after,.vscene.ev .sc-says::before,.vscene.ev .sc-says::after{display:none}
+.vscene.paper .sc-paper{left:var(--sl);top:46px;width:46%;max-height:calc(100dvh - 54px);font-size:.82rem;padding:8px 12px}.vscene.paper .sc-npc{display:none}.vscene.paper .sc-bub{right:var(--sr);width:48%;top:8px}.vscene.paper .sc-bub::after,.vscene.paper .sc-bub::before{display:none}
 .vscene .sc-app{max-width:22vw}.sc-reply{padding-top:7px;padding-bottom:7px;font-size:.86rem}
 .og .o-stage{width:100vw !important;height:100dvh;aspect-ratio:auto}
 .ob-top{top:6px;left:var(--sl);padding:4px 10px;font-size:.78rem}
@@ -9994,13 +10015,22 @@ function paySlipTips(s){
     ['🏠', `${billWord(s)} goes out <b>tomorrow</b>. Groceries and bills come out at <b>month end</b>.${s.card ? ' Pay your card in full.' : ''}`],
   ].filter(Boolean);
 }
+// paperwork in a scene: the paper on one side, and someone you know talking you through it (payslip, settlement day)
+function paperScene(o){
+  const here = talkHere(S), bg = o.kind ? sceneBg(o.kind, S, '#1b6a55', o.sign || '', {}) : here.room ? `<div class="sc-room"${here.sky ? ` style="background:${here.sky}"` : ''}>${here.room}</div>` : sceneBg(here.kind, S, '#1b6a55', here.sign, {});
+  return `<div class="talk-scrim scene-scrim"><div class="vscene ev paper" role="dialog" aria-modal="true" aria-label="${o.title}"><div class="sc-stage">${bg}
+    <div class="sc-top"><span class="sc-place sc-who"><small>${o.eyebrow}</small><b>${o.title}</b></span></div>
+    <div class="sc-paper">${o.paper}</div>
+    <div class="sc-npc">${fullBody(o.look, 'happy')}</div>
+    <div class="sc-bub bk-think" data-k="${o.k}"><div class="sc-say" aria-live="polite">${o.say}</div></div>
+    <div class="opts sc-says reveal" data-k="${o.k}" aria-label="What you say"><span class="sc-says-h">💬 You say…</span><div class="sc-says-in"><button class="sc-reply key" data-act="${o.act}"><span class="l"><span>${o.reply}</span></span></button></div></div>
+  </div></div></div>`;
+}
 function payslipModal(){
   const P = UI.payslip; if (!P) return '';
-  return `<div class="scrim"><div class="modal payslip"><p class="eyebrow">Your first payslip</p><h2>💵 Payday!</h2>
-    <div class="slip">${P.slip && P.slip.period ? `<div class="kv"><span>Pay period</span><b>${P.slip.period}${P.slip.part ? ' (your first days)' : ''}</b></div>` : ''}<div class="kv"><span>Gross pay (this fortnight)</span><b>${money(P.gross)}</b></div>${P.slip && P.slip.nov > 0.5 ? `<div class="kv"><span>Novated lease (before tax)</span><b>−${money(P.slip.nov)}</b></div>` : ''}${P.slip && P.slip.sac > 0.5 ? `<div class="kv"><span>Salary sacrifice to super</span><b>−${money(P.slip.sac)}</b></div>` : ''}${P.slip && P.slip.pkg > 0.5 ? `<div class="kv"><span>Salary packaging (paid tax-free)</span><b>${money(P.slip.pkg)}</b></div>` : ''}<div class="kv"><span>Tax withheld (PAYG)</span><b class="bad">−${money(P.tax)}</b></div><div class="kv tot"><span>Take-home pay</span><b class="good">${money(P.amt)}</b></div><div class="kv"><span>Super paid by your employer, on top</span><b>${money(P.super)}</b></div></div>
-    ${(() => { const T = paySlipTips(S), i = Math.min(P.step || 0, T.length - 1), last = i === T.length - 1;
-      return `<div class="ps-mel"><span class="av">${avatar(S.life.melLook, 'happy')}</span><div class="ps-bub"><small>Mel · ${i + 1} of ${T.length}</small><p><span class="ps-i">${T[i][0]}</span>${T[i][1]}</p></div></div>
-      <div class="row" style="justify-content:flex-end">${last ? '<button class="btn primary" data-act="payslipok">Got it</button>' : '<button class="btn primary" data-act="payslipnext">Next ›</button>'}</div>`; })()}</div></div>`;
+  const T = paySlipTips(S), i = Math.min(P.step || 0, T.length - 1), last = i === T.length - 1;
+  return paperScene({k:'slip' + i, eyebrow:'Your first payslip', title:'💵 Payday!', look:S.life.melLook, act:last ? 'payslipok' : 'payslipnext', reply:last ? 'Got it, thanks Mel' : 'Okay, what else?',
+    paper:`<div class="slip">${P.slip && P.slip.period ? `<div class="kv"><span>Pay period</span><b>${P.slip.period}${P.slip.part ? ' (your first days)' : ''}</b></div>` : ''}<div class="kv"><span>Gross pay (this fortnight)</span><b>${money(P.gross)}</b></div>${P.slip && P.slip.nov > 0.5 ? `<div class="kv"><span>Novated lease (before tax)</span><b>−${money(P.slip.nov)}</b></div>` : ''}${P.slip && P.slip.sac > 0.5 ? `<div class="kv"><span>Salary sacrifice to super</span><b>−${money(P.slip.sac)}</b></div>` : ''}${P.slip && P.slip.pkg > 0.5 ? `<div class="kv"><span>Salary packaging (paid tax-free)</span><b>${money(P.slip.pkg)}</b></div>` : ''}<div class="kv"><span>Tax withheld (PAYG)</span><b class="bad">−${money(P.tax)}</b></div><div class="kv tot"><span>Take-home pay</span><b class="good">${money(P.amt)}</b></div><div class="kv"><span>Super paid by your employer, on top</span><b>${money(P.super)}</b></div></div>`, say:`<small class="ps-n">Mel · ${i + 1} of ${T.length}</small><span class="ps-i">${T[i][0]}</span>${T[i][1]}`});
 }
 
 // pop-up notes fade after a few in-game hours, and you can close them
@@ -11541,9 +11571,60 @@ function homeLive(){
     me.classList.toggle('yawn', yawning(s)); me.classList.toggle('asleep', st === 'sleep');
   }
   if (away){ away.hidden = !isOut(st) || HOME.busy; { const v = $('#hride'), m = COMMUTE_WORD[commuteMode(s)][0]; if (v && v.textContent !== m) v.textContent = m; } away.classList.toggle('trip', st === 'commute'); set('#hawayt', hAwayT(S)); set('#hawayb', hAwayB(S)); }
-  const C = st === 'commute' && commuteNow(S), wb = $('#hwork'); if (wb) wb.style.width = (C ? clamp((L.hour - C.from)/(C.at - C.from)*100, 0, 100) : clamp((L.hour - workStart(S))/(workEnd(S) - workStart(S))*100, 0, 100)) + '%';
+  const C = st === 'commute' && commuteNow(S), wb = $('#hwork'); if (wb) wb.style.width = (C ? clamp((L.hour - C.from)/(C.at - C.from)*100, 0, 100) : clamp(shiftFrac(S)*100, 0, 100)) + '%'; shiftLive(S);
   const pz = $('#hpaused'); if (pz) pz.hidden = !!(UI.speed > 0) || !!UI.hact || L.month >= 12;   // time moves while you're doing something
   set('#hstate', st === 'commute' ? `${COMMUTE_WORD[commuteMode(s)][0]} On the way ⏩` : st === 'work' ? `At ${s.doc && !s.stage ? 'the hospital' : 'work'} ⏩` : st === 'sleep' ? 'Asleep ⏩' : HOME.busy && UI.hact ? `${UI.hact.label} ⏩` : beforeWork(s) ? 'Summer break' : 'Free time');
+}
+// a little window onto your shift: handover, the ward round, a patient, lunch, then your notes. It follows the clock
+const shiftFrac = s => { const h = s.life.hour, y = yShift(s), a = workShift(s); return y && h < y.to - 24 ? (h + 24 - y.from)/(y.to - y.from) : a ? (h - a.from)/(a.to - a.from) : 0; };
+const SHIFT_SAY = {hand:'Handover', round:'Ward round', bed:'With a patient', lunch:'Lunch break', notes:'Writing up notes', nround:'Checking the ward', nbed:'A call to the ward', nnotes:'Quiet spell: notes'};
+function shiftNow(s){
+  const C = lifeState(s) === 'commute' && commuteNow(s); if (C) return `go-${commuteMode(s)}-${C.dir}`;
+  if (!s.doc || s.stage || lifeState(s) !== 'work') return '';
+  const f = shiftFrac(s), h = s.life.hour, night = (activeShift(s) || {}).label === 'Night shift';
+  if (f < .08 || f > .95) return 'hand';
+  if (night) return ['nround', 'nbed', 'nnotes'][Math.floor(f*9) % 3];
+  if (h >= 12 && h < 13) return 'lunch';
+  return f < .3 ? 'round' : f < .5 ? 'bed' : f < .62 ? 'notes' : f < .8 ? 'bed' : 'notes';
+}
+// the trip: the street rolls past while you drive, ride or walk; going home, it all faces the other way
+function tripArt(s, k){
+  const L = s.life, [, mode, dir] = k.split('-'), night = L.hour < 6 || L.hour >= 19.5, low = !night && (L.hour < 7.5 || L.hour >= 17.5), W = wxDay(s, gameDate(s)), wet = W.to > W.from && L.hour >= W.from && L.hour < W.to;
+  const sky = night ? '#1b2747' : wet ? '#a9b9c4' : low ? '#f6c79b' : '#a9d8f0', far = night ? '#2c3b5e' : low ? '#d99f86' : '#8fb4c6', lit = (x, y, i) => `<rect x="${x}" y="${y}" width="3" height="4" fill="${night ? (i % 3 ? '#ffdf8a' : '#46557a') : '#ffffff'}" opacity="${night ? 1 : .55}"/>`;
+  const twice = (g, w = 240) => `${g}<g transform="translate(${w} 0)">${g}</g>`;
+  const city = twice([[4, 26], [30, 38], [56, 20], [88, 46], [116, 30], [146, 22], [172, 42], [204, 28]].map(([x, h], i) => `<rect x="${x}" y="${60 - h}" width="22" height="${h + 10}" fill="${far}"/>${[0, 1, 2, 3].map(j => 66 - h + j*8 < 58 ? lit(x + 5 + (j + i) % 2*8, 66 - h + j*8, i + j) : '').join('')}`).join(''));
+  const near = twice([[14, '#4f8a4a', 0], [62, '#c98b63', 1], [118, '#5d9a52', 0], [164, '#d8c7a5', 1], [216, '#4f8a4a', 0]].map(([x, c, home]) => home ? `<rect x="${x}" y="48" width="34" height="22" fill="${c}"/><path d="M${x - 3} 48 l20 -11 l20 11z" fill="#8a4a3a"/><rect x="${x + 6}" y="54" width="7" height="7" fill="${night ? '#ffdf8a' : '#dff1fa'}"/><rect x="${x + 20}" y="55" width="7" height="15" fill="#5b4636"/>` : `<rect x="${x - 1.5}" y="56" width="3" height="14" fill="#6b4a32"/><circle cx="${x}" cy="50" r="10" fill="${c}"/>`).join(''));
+  const street = `<rect width="240" height="84" fill="${sky}"/><circle cx="196" cy="${low ? 30 : 15}" r="7" fill="${night ? '#fdf3c4' : '#ffe08a'}" opacity="${wet ? .25 : 1}"/><g class="trfar">${city}</g><g class="trnear">${near}</g>`;
+  const rain = wet ? `<g class="trrain" stroke="#e6f1f7" stroke-width="1" opacity=".75">${Array.from({length:22}, (_, i) => `<path d="M${i*12 - 6} ${(i*37) % 84 - 84} l-3 9 M${i*12} ${(i*37) % 84} l-3 9"/>`).join('')}</g>` : '';
+  const road = `<rect y="69" width="240" height="15" fill="${night ? '#2a2f38' : '#6c737b'}"/><g class="trroad">${twice(Array.from({length:6}, (_, i) => `<rect x="${i*40}" y="76" width="18" height="2" fill="#f2e6b8"/>`).join(''))}</g>`;
+  const me = (x, y, w, h) => nestBody(fullBody(L.look, 'happy'), x, y, w, h);
+  let o;
+  if (mode === 'car'){ const c = s.car, q = Math.min(.34, 96/carLen(c)); o = street + road + `<g transform="translate(${(120 - carLen(c)*q/2).toFixed(1)} 79) scale(${q.toFixed(3)})"><g class="shnod">${carArt(c, {driver:L.look})}</g></g>` + rain; }
+  else if (mode === 'walk') o = street + `<rect y="69" width="240" height="15" fill="${night ? '#4a505a' : '#c9c3b4'}"/>` + `<g class="walking">${me(107, 18, 27, 61)}</g>` + rain;
+  else o = `<svg x="22" y="10" width="196" height="46" viewBox="22 14 196 46">${street}${rain}</svg><path fill-rule="evenodd" d="M0 0h240v84h-240z M28 10 h84 q6 0 6 6 v34 q0 6 -6 6 h-84 q-6 0 -6 -6 v-34 q0 -6 6 -6z M128 10 h84 q6 0 6 6 v34 q0 6 -6 6 h-84 q-6 0 -6 -6 v-34 q0 -6 6 -6z" fill="${night ? '#c4ccd0' : '#e8edee'}"/><rect y="74" width="240" height="10" fill="#6f7d88"/><rect y="6" width="240" height="2" fill="#e0a92b"/>${[30, 66, 160, 196].map(x => `<rect x="${x}" y="54" width="28" height="8" rx="3" fill="#2f6f9f"/><rect x="${x}" y="61" width="28" height="9" rx="2" fill="#25587f"/>`).join('')}<rect x="135" y="0" width="2.5" height="76" fill="#e0a92b"/><g class="shnod">${me(106, 17, 27, 61)}</g>`;
+  const word = COMMUTE_WORD[mode][1].replace(/^./, x => x.toUpperCase());
+  return `<svg viewBox="0 0 240 84" role="img" aria-label="${word} ${dir === 'to' ? 'to work' : 'home'}">${dir === 'to' ? o : `<g transform="translate(240 0) scale(-1 1)">${o}</g>`}</svg>`;
+}
+function shiftArt(s, k){
+  if (k.startsWith('go-')) return tripArt(s, k);
+  const L = s.life, scr = {shirt:'#2f8f8b', pants:'#2b7f7c', shoe:'#f4f4f4'}, me = (x, y = 18, w = 27, h = 61) => nestBody(fullBody(L.look, L.energy < 25 ? 'sad' : 'happy', scr), x, y, w, h);
+  const night = k[0] === 'n' && k !== 'notes' || L.hour < 6 || L.hour >= 19, m = k.replace(/^n(?=round|bed|notes)/, ''), mate = (i, x) => nestBody(fullBody(randLookSeed(i + 40), 'happy', scr), x, 18, 27, 61);
+  const wall = night ? '#3c4d60' : '#dcebea', win = x => `<rect x="${x}" y="10" width="34" height="26" rx="2" fill="${night ? '#141f3d' : '#9fd3f0'}" stroke="${night ? '#26364a' : '#fff'}" stroke-width="2.5"/>${night ? `<circle cx="${x + 24}" cy="18" r="4" fill="#fdf3c4"/>` : `<circle cx="${x + 11}" cy="28" r="5" fill="#fff" opacity=".8"/><circle cx="${x + 17}" cy="29" r="4" fill="#fff" opacity=".8"/>`}`;
+  const bed = (x, i) => { const P = randLookSeed(i + 60); return `<g transform="translate(${x} 0)"><rect x="0" y="40" width="4" height="34" rx="2" fill="#8c9aa5"/><rect x="60" y="50" width="4" height="24" rx="2" fill="#8c9aa5"/><rect x="2" y="56" width="60" height="9" rx="3" fill="#fff" stroke="#b9c6ce"/><rect x="4" y="47" width="17" height="10" rx="4" fill="#fff" stroke="#cfd9df"/><circle cx="14" cy="46" r="6.5" fill="${P.skin}"/><path d="M7.5 46 a6.5 6.5 0 0 1 10 -5.4 q-5 1 -6 6.4z" fill="${P.hair}"/><path d="M21 57 q1 -9 12 -8 h22 q6 1 6 8z" fill="#7fb7d6"/></g>`; };
+  const mon = x => `<g transform="translate(${x} 0)"><rect x="12" y="34" width="2.5" height="40" fill="#8c9aa5"/><rect x="0" y="16" width="28" height="19" rx="2.5" fill="#14231c"/><path class="shbeat" d="M2 27 h6 l2 -7 l3 12 l2 -5 h11" fill="none" stroke="#4be38b" stroke-width="1.6" stroke-linejoin="round" pathLength="100"/></g>`;
+  const room = `<rect width="240" height="84" fill="${wall}"/><rect y="70" width="240" height="14" fill="${night ? '#2b3846' : '#b7cfcb'}"/><rect y="58" width="240" height="2" fill="${night ? '#33465a' : '#c6dcd9'}"/>`;
+  let o = '';
+  if (m === 'hand') o = win(18) + `<rect x="168" y="10" width="52" height="30" rx="2" fill="#fff" stroke="#b9c6ce"/>${[16, 22, 28, 34].map((y, i) => `<path d="M173 ${y} h${[34, 26, 40, 22][i]}" stroke="${['#2a78d6', '#c85a45', '#3f9a5c', '#8c9aa5'][i]}" stroke-width="2.4" stroke-linecap="round"/>`).join('')}` + mate(1, 76) + mate(2, 132) + `<g class="shnod">${me(104)}</g>`;
+  if (m === 'round') o = win(82) + bed(8, 1) + bed(166, 2) + `<g class="shwalk walking"><g class="shflip">${me(0)}</g></g>`;
+  if (m === 'bed') o = win(20) + bed(104, 3) + mon(178) + `<g class="shnod">${me(72)}</g>`;
+  if (m === 'lunch') o = win(24) + win(182) + `<g class="shnod">${me(88)}</g><rect x="112" y="52" width="58" height="4" rx="2" fill="#a9825a"/><rect x="138" y="56" width="5" height="18" fill="#8a6a43"/><rect x="122" y="46" width="14" height="6" rx="1.5" fill="#f2c14e"/><path d="M150 44 h8 v6 q0 2 -2 2 h-4 q-2 0 -2 -2z" fill="#fff" stroke="#c9a24a"/><path class="shsteam" d="M154 41 q-2 -3 0 -6 t0 -5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+  if (m === 'notes') o = win(18) + `<g class="shnod">${me(92)}</g><rect x="112" y="53" width="70" height="4" rx="2" fill="#8c9aa5"/><rect x="172" y="57" width="4" height="17" fill="#6f7d88"/><rect x="128" y="26" width="38" height="24" rx="2.5" fill="#14231c"/><rect x="131" y="29" width="32" height="18" fill="#eaf4ff"/>${[33, 37, 41].map((y, i) => `<path class="shtype" style="animation-delay:${i*.7}s" d="M134 ${y} h${[25, 20, 23][i]}" stroke="#2a78d6" stroke-width="1.8" stroke-linecap="round" pathLength="100"/>`).join('')}<rect x="145" y="50" width="4" height="3" fill="#14231c"/>`;
+  return `<svg viewBox="0 0 240 84" role="img" aria-label="${SHIFT_SAY[k]}">${room}${o}</svg><small>${SHIFT_SAY[k]}</small>`;
+}
+function shiftLive(s){
+  const e = $('#hshift'), k = shiftNow(s); if (!e || e.dataset.k === k) return; const had = e.dataset.k; e.dataset.k = k; e.hidden = !k; if (!k){ e.innerHTML = ''; return; }
+  const old = had && !flowStill() ? e.querySelector('svg') : null; e.innerHTML = shiftArt(s, k);
+  if (old){ old.classList.add('was'); old.removeAttribute('role'); old.setAttribute('aria-hidden', 'true'); e.appendChild(old); old.animate([{opacity:1}, {opacity:0}], {duration:450, fill:'forwards'}); setTimeout(() => old.remove(), 450); }
 }
 function hAwayT(s){ const C = lifeState(s) === 'commute' && commuteNow(s), w = COMMUTE_WORD[commuteMode(s)];
   return C ? `${w[0]} ${w[1].replace(/^./, x => x.toUpperCase())} ${C.dir === 'to' ? 'to work' : 'home'} ⏩` : `${s.doc && !s.stage ? '🩺 At the hospital' : '💼 At work'} ⏩`; }
@@ -11562,7 +11643,7 @@ function pPlace(){
     <div class="hme${st === 'sleep' ? ' asleep' : ''}${yawning(s) ? ' yawn' : ''}" id="hme" style="left:${x/HV.vw*100}%;top:${y/HV.vh*100}%" ${st !== 'free' ? 'hidden' : ''}><div class="hbub" id="hbub" hidden></div><div class="hprop" id="hprop" hidden></div><span class="zz">z z</span>${fullBody(L.look, face)}</div>
     ${homePeople(s)}
     ${homeMenu(s)}</div></div>
-    <div class="haway${st === 'commute' ? ' trip' : ''}" id="haway" ${st === 'work' || st === 'commute' ? '' : 'hidden'}><b id="hawayt">${hAwayT(s)}</b><span id="hawayb">${hAwayB(s)}</span><i class="hwbar"><em id="hwork" style="width:0%"><u id="hride"></u></em></i><button class="btn small" data-act="lunchcall">📞 Lunch break call (12–1 pm)</button>${workLunchPick(s)}</div>
+    <div class="haway${st === 'commute' ? ' trip' : ''}" id="haway" ${st === 'work' || st === 'commute' ? '' : 'hidden'}><b id="hawayt">${hAwayT(s)}</b><span id="hawayb">${hAwayB(s)}</span><div class="hshift" id="hshift" data-k="${shiftNow(s)}" ${shiftNow(s) ? '' : 'hidden'}>${shiftNow(s) ? shiftArt(s, shiftNow(s)) : ''}</div><i class="hwbar"><em id="hwork" style="width:${(isOut(st) && !commuteNow(s) ? clamp(shiftFrac(s)*100, 0, 100) : 0).toFixed(1)}%"><u id="hride"></u></em></i><button class="btn small" data-act="lunchcall">📞 Lunch break call (12–1 pm)</button>${workLunchPick(s)}</div>
     <div class="hzoomc" role="group" aria-label="Rooms and zoom">${homeSections(s).map(([k, i, l]) => `<button data-act="hsect" data-k="${k}" title="Go to the ${l.toLowerCase()}" aria-label="Go to the ${l.toLowerCase()}">${i}</button>`).join('')}${outRoom(s) ? `<button class="sec out" data-act="yardopen" title="Go outside">${yardKind(s) === 'balcony' ? '🌇' : '🌳'} ${yardTitle(s)}</button>` : ''}<span class="hz-sep"></span><button data-act="hzoom" data-k="-1" aria-label="Zoom out">−</button><button data-act="hzoom" data-k="0" aria-label="Centre on me">⌖</button><button data-act="hzoom" data-k="1" aria-label="Zoom in">＋</button></div>
     <div class="hud hud-me">
       <div class="hm-top"><span class="av">${avatar(L.look, face)}</span><div><b>${L.name || 'You'}</b><span class="muted small">${workTitle(s).replace(/^./, c => c.toUpperCase())}</span><span class="hm-meta">${s.age} · ${cityOf(s).name} · Ch ${chapterOf(s)} · Wellbeing ${s.happy}</span><button class="iqchip" data-act="hach" title="See your Money IQ skills">Money IQ ${iqLevel(s)} · ${IQ_TITLES[iqLevel(s) - 1]} ›</button></div></div>
@@ -16032,7 +16113,7 @@ function phoneWeather(s){
   const L = s.life, d0 = gameDate(s), W = wxToday(s), now = wxRaining(s);
   L.wxChecked = dayKey(s);
   const days = [1, 2, 3, 4, 5].map(i => { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i), F = wxDay(s, d, i), sh = workShift(s, d);
-    return `<div class="wx-day"><b>${WD[d.getDay()]}</b><span class="wx-i">${F.chance >= 50 ? (F.storm && F.chance >= 60 ? '⛈️' : '🌧️') : F.hi >= 34 ? '🥵' : F.chance >= 30 ? '⛅' : '☀️'}</span><span>${F.hi}° / ${F.lo}°</span><small>${F.chance}% rain${sh ? ' · 🩺' : ''}</small></div>`; }).join('');
+    return `<div class="wx-day"><b>${WD[d.getDay()]}</b><span class="wx-i">${F.chance >= 50 ? (F.storm && F.chance >= 60 ? '⛈️' : '🌧️') : F.hi >= 34 ? '🥵' : F.chance >= 30 ? '⛅' : '☀️'}</span><span class="wx-t"><b>${F.hi}°</b> ${F.lo}°</span><small>${F.chance}% rain</small>${sh ? '<small title="You work this day">🩺</small>' : ''}</div>`; }).join('');
   const tip = W.chance >= 50 ? 'Rain\'s likely today. Hang washing inside, leave a little early for work, and pack the umbrella.' : W.hi >= 33 ? 'Hot one. Washing dries in a couple of hours, and the air-con will earn its keep.' : 'Good drying weather. Washing on the line is free; a dryer costs about $1 a load in power.';
   return `<div class="wx-now"><span class="wx-big">${now ? '🌧️' : W.icon}</span><div><b>${cityOf(s).name} · ${now ? 'Raining now' : W.label}</b><small>Today ${W.hi}° / ${W.lo}° · ${wxSay(s, W)}</small></div></div>
     <p class="wx-tip">${tip}</p><div class="wx-week">${days}</div><p class="muted small" style="padding:0 12px">Forecasts give a chance, not a promise. Further out is less certain.</p>`;
@@ -17664,19 +17745,32 @@ function airAfter(o, still){
   if (same && a[2] !== at[2]) slideIn([...P.children].slice([...P.children].findIndex(c => c.matches('.mtabs')) + 1), at[2] === 'intl' ? 24 : -24);
   else if (!same) P.animate([{opacity:0, transform:'translateY(18px) scale(.97)'}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.85,.3,1)'});
 }
+// the year in review: tabs slide across without the page fading out, figures count up, and rows arrive in order
+const repNow = () => { const m = document.querySelector('#app .scrim:not(.bye) > .modal[data-rep]'); return m && {m, k:m.dataset.rep, n:Number(m.dataset.step), box:m.parentElement}; };
+function repBefore(){ const R = repNow(); return R && {k:R.k, n:R.n, top:R.box.scrollTop, hid:!!document.querySelector('#app .cele-scrim:not(.bye)')}; }
+function repAfter(o, still){
+  const R = repNow(); if (!R) return; const same = o && o.k === R.k;
+  if (o){ R.m.style.animation = 'none'; if (same && o.n === R.n){ R.box.scrollTop = o.top; if (!o.hid || document.querySelector('#app .cele-scrim:not(.bye)')) return; o = null; } }   // it waits for a celebration on top to close
+  if (still) return; const B = R.m.querySelector('.repbody') || R.m, dx = !o ? 0 : (same ? R.n > o.n : Number(R.k) > Number(o.k)) ? 26 : -26;
+  if (dx) B.animate([{opacity:0, transform:`translateX(${dx}px)`}, {opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
+  B.querySelectorAll('.ledger').forEach(t => t.querySelectorAll('tr').forEach((e, i) => e.animate([{opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], {duration:220, delay:80 + Math.min(i, 16)*32, fill:'backwards', easing:'ease-out'})));
+  B.querySelectorAll('.badge, .repbody > .section > .note').forEach((e, i) => e.animate([{opacity:0, transform:'scale(.9)'}, {opacity:1, transform:'none'}], {duration:260, delay:200 + i*60, fill:'backwards', easing:'cubic-bezier(.2,.9,.3,1.3)'}));
+  for (const e of R.m.querySelectorAll('[data-up]')){ const z = Number(e.dataset.up), a = Number(e.dataset.from); if (Math.abs(z - a) >= 1) countTo(e, a, z); }
+}
 function sheetBefore(){
-  const e = sheetNow(), p = phoneNow(), o = {list:listBefore(), air:airBefore()}, f = document.activeElement, top = q => { const x = document.querySelector('#app ' + q); return x ? x.scrollTop : 0; };
+  const e = sheetNow(), p = phoneNow(), o = {list:listBefore(), air:airBefore(), rep:repBefore()}, f = document.activeElement, top = q => { const x = document.querySelector('#app ' + q); return x ? x.scrollTop : 0; };
   if (e) o.sheet = {e, app:e.className, at:sheetBefore.at, tops:['.appsheet:not(.bye)', '.appsheet:not(.bye) .bmid', '.appsheet:not(.bye) .bmove'].map(q => [q, top(q)]), det:(e.querySelector('.mdetail h3') || {}).textContent,
     lvl:new Map([...e.querySelectorAll('.lvl')].map(g => [lvlKey(g), lvlY(g)])), bars:[...e.querySelectorAll('.bbar i')].map(barW)};
   if (p){ const to = UI.hphone ? UI.phoneTab || 'home' : '', from = p.dataset.tab, R = p.getBoundingClientRect(), ic = from === 'home' && to !== 'home' && p.querySelector(`.ph-app[data-k="${to}"] .ic`), I = ic && ic.getBoundingClientRect();
     if (from === 'home') sheetBefore.homeTop = top('.hphone .ph-home');
     o.phone = {e:p, tab:from, at:sheetBefore.phAt, top:top('.hphone .ph-screen'), icon:I ? [I.left + I.width/2 - R.left - p.clientLeft, I.top + I.height/2 - R.top - p.clientTop] : null}; }
-  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin, .air')) o.focus = [f.closest('.air') ? '.air' : f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d];
+  if (f && f.dataset && f.dataset.act && f.closest('.appsheet, .hphone, .pcwin, .air, .modal[data-rep]')) o.focus = [f.closest('.modal') ? '.modal' : f.closest('.air') ? '.air' : f.closest('.pcwin') ? '.pcwin:not(.bye)' : f.closest('.hphone') ? '.hphone:not(.bye)' : '.appsheet:not(.bye)', f.dataset.act, f.dataset.k, f.dataset.d, f.dataset.i];
   return o;
 }
 function sheetAfter(o, still){
   if (o.list) listAfter(o.list, still);
   if (o.air) airAfter(o.air, still);
+  repAfter(o.rep, still);
   const e = sheetNow(), p = phoneNow(), a = o.sheet, b = o.phone;
   if (e){
     const at = sheetAt(e), same = a && a.app === e.className; sheetBefore.at = at;
@@ -17697,7 +17791,7 @@ function sheetAfter(o, still){
     if (b && b.at === at) scr.scrollTop = b.top;
     if (b && b.tab !== tab && !still) phoneZoom(p, b, tab);
   } else sheetBefore.phAt = null;
-  if (o.focus && (!document.activeElement || document.activeElement === document.body)){ const [q, act, k, d] = o.focus, f = [...document.querySelectorAll(`#app ${q} [data-act="${act}"]`)].find(x => x.dataset.k === k && x.dataset.d === d && !x.disabled); if (f) f.focus({preventScroll:true}); }
+  if (o.focus && (!document.activeElement || document.activeElement === document.body)){ const [q, act, k, d, i] = o.focus, f = [...document.querySelectorAll(`#app ${q} [data-act="${act}"]`)].find(x => x.dataset.k === k && x.dataset.d === d && x.dataset.i === i && !x.disabled); if (f) f.focus({preventScroll:true}); }
 }
 const PHONE_MS = 260;
 function phoneZoom(p, b, tab){
@@ -18042,7 +18136,7 @@ function pDoctor(){
      ${ot > 0 ? `<span class="kv"><span>Of which extra sessions and on-call</span><span>${money(ot)}</span></span>` : ''}` : `<span class="kv"><span>Base pay (76 hours, ${cityOf(S).st} award)</span><span>${money(pp.base)}</span></span>
      <span class="kv"><span>Shift penalties (nights, weekends)</span><span>+${money(pp.pen)}</span></span>
      <span class="kv"><span>Overtime (${Math.max(0, d.hours - 76)} hours at 1.5×)</span><span>+${money(pp.ot)}</span></span>
-     <span class="kv"><b>Pay this year</b><b>${money(S.salary)} <span class="muted small">(${pp.base76 ? '+' + pct(S.salary/pp.base76 - 1, 0) : ''} on base)</span></b></span>`}
+     <span class="kv"><b>Pay this year</b><b>${money(S.salary)}</b></span>${pp.base76 ? `<span class="kv"><span>Extra on top of base pay</span><span class="good">+${pct(S.salary/pp.base76 - 1, 0)}</span></span>` : ''}`}
      <span class="kv"><span>Super</span><span>${j.sup ? j.sup + '%' : 'None (pay your own)'}</span></span>
      ${j.pkg ? `<span class="kv"><span>Tax-free salary packaging</span><span>${money(j.pkg + j.meal)}</span></span>` : ''}
      <span class="kv"><span>Paid parental leave</span><span>${j.ppl ? j.ppl + ' weeks' : 'None'}</span></span>
@@ -18957,11 +19051,9 @@ function renderModal(){
   return '';
 }
 function modalSettled(){
-  const d = UI.settled;
-  return `<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
-   <p class="eyebrow">Settlement day · ${d.lender}</p>
-   <h2 id="mt">${d.ip ? `You're a landlord: ${d.name.toLowerCase()} in ${d.where}` : `The keys are yours: ${d.name.toLowerCase()} in ${d.where}`}</h2>
-   <div class="grid2"><table class="ledger"><tbody>
+  const d = UI.settled, N = NPCS.rea;
+  return paperScene({k:'settled', kind:'openhome', sign:'Sold', eyebrow:`Settlement day · ${d.lender}`, title:d.ip ? 'You\'re a landlord' : 'The keys are yours', look:nv(N.look), act:'settled-ok', reply:d.ip ? `Thanks, ${nv(N.short)}` : 'Move in 🔑',
+    paper:`<table class="ledger"><tbody>
     <tr class="head"><td>What you paid</td><td></td></tr>
     <tr><td>Deposit (${pct(d.depPct,0)})</td><td>${money(d.deposit)}</td></tr>
     <tr><td>Stamp duty</td><td>${d.duty?money(d.duty):'$0 (first home exemption)'}</td></tr>
@@ -18982,10 +19074,8 @@ function modalSettled(){
     ${d.ip ? `<tr class="sub"><td>Rent from your tenant</td><td>${money(d.rentIn)}/mo</td></tr><tr class="sub"><td>${d.io?'Interest-only for 5 years':'Principal and interest'}</td><td></td></tr>` : `<tr class="sub"><td>Rent you no longer pay</td><td>${money(d.rent)}/mo</td></tr>`}
     <tr class="sub"><td>Ownership costs${d.joint?' (your half)':''}</td><td>${money(d.costs/12*(d.joint?0.5:1))}/mo</td></tr>
     ${d.joint?`<tr class="sub"><td>Owned 50/50 with your partner</td><td></td></tr>`:''}
-   </tbody></table></div>
-   ${d.ip ? note('i', d.quarantine ? 'This is an established property bought after Budget night 2026, so from 1 July 2027 any rental loss is quarantined: it can only offset rental profits or the capital gain when you sell.' : 'This is a new build, so rental losses can still be claimed against your salary (negative gearing).') : note('i', d.fixed ? 'Fixed loans don\'t have an offset, so your savings stay in the bank.' : 'Your savings have moved into the mortgage offset account, where they cut the interest you pay. Your leftover pay will flow there too.')}
-   <div class="row" style="justify-content:flex-end"><button class="btn primary" data-act="settled-ok">Move in</button></div>
-  </div></div>`;
+   </tbody></table>`,
+    say:`<b>${d.ip ? 'Congratulations, landlord!' : 'Here are your keys!'}</b> ${d.name.replace(/^./, x => x.toUpperCase())} in ${d.where}.<span class="beat">${d.ip ? (d.quarantine ? 'This is an established property bought after Budget night 2026, so from 1 July 2027 any rental loss is quarantined: it can only offset rental profits or the capital gain when you sell.' : 'This is a new build, so rental losses can still be claimed against your salary (negative gearing).') : (d.fixed ? 'Fixed loans don\'t have an offset, so your savings stay in the bank.' : 'Your savings have moved into the mortgage offset account, where they cut the interest you pay. Your leftover pay will flow there too.')}</span>`});
 }
 const closeBtn = `<button class="btn small" data-act="consult-close" aria-label="Close">Close</button>`;
 function modalConsult(){
@@ -19092,17 +19182,32 @@ function modalWelcome(){
    <div class="row" style="justify-content:flex-end"><button class="btn primary" data-act="welcome-ok">Let's go</button></div>
   </div></div>`;
 }
+// life events happen where you are: the news is a thought, and your options are what you could do about it (no pop-up panel)
+const EVENT_AT = {hospital:['illness', 'knee', 'physio', 'promo', 'bonus', 'underpaid', 'redundancy', 'conference', 'locum'], openhome:['cutboom', 'propboom', 'propdip', 'propcrash'], bank:['hike', 'cut', 'lostsuper'], street:['carcrash', 'fine', 'hail', 'theft', 'writeoff', 'breakdown'], yard:['carglut', 'carshort'], pub:['crypto', 'lend'], petshop:['dog']};
+function eventHere(s, id){
+  const k = (Object.entries(EVENT_AT).find(([, a]) => a.includes(id)) || [])[0]; if (!k) return talkHere(s);
+  const sick = id === 'illness' || id === 'knee' || id === 'physio', kind = k === 'hospital' && !sick && !(s.doc && !s.stage) ? 'office' : k;
+  return {kind, ...({hospital:{label:sick ? 'At the hospital' : 'At work', sign:'Hospital'}, office:{label:'At work', sign:'Work'}, openhome:{label:'At an open home', sign:'Open home'}, bank:{label:'At the bank', sign:'Harbour Bank'}, street:{label:'Out and about', sign:cityOf(s).name}, yard:{label:'At the car yard', sign:'Car yard'}, pub:{label:'At the pub', sign:'The Royal'}, petshop:{label:'At the pet shop', sign:'Pets'}})[kind]};
+}
 function modalEvent(){
-  const e = S.event; const ev = findEvent(e.id); const more = S.eventQueue && S.eventQueue.length;
-  return `<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
-   <p class="eyebrow">${S.midEv ? `${dateLabel(S)} · Something came up` : `${fyLabel(S.fy)} · Age ${S.age}`}${S.eventN > 1 ? ` · Event ${S.eventI} of ${S.eventN}` : ''}</p>
-   <div class="evcard"><h2 id="mt">${e.title}</h2><p class="lead" style="margin-top:8px">${e.body}</p></div>
-   ${e.result ? `${note('→', `<b>${e.choiceLabel}.</b> ${e.result}`)}
-     ${note('!', `<b>${e.id === 'quiz' ? 'Why' : 'Lesson'}:</b> ${typeof ev.lesson === 'function' ? ev.lesson(S) : ev.lesson}`, 'hint')}
-     ${S.yx.adviserFee && !more ? note('i', `Your adviser's ongoing service renewed for ${fyLabel(S.fy)}: ${money(S.yx.adviserFee)}. Unlimited advice this year: visit Marcus at Harbour Chambers any time.`) : ''}
-     <div class="row" style="justify-content:space-between"><span class="muted small">Cash rate ${S.cashRate.toFixed(2)}% · savings ${R.hisa(S).toFixed(2)}% · new mortgages ${R.newMort(S).toFixed(2)}%</span><button class="btn primary" data-act="event-ok">${more ? 'Next event →' : `Plan ${fyLabel(S.fy)}`}</button></div>`
-   : `<div class="choices">${ev.choices.map((c,i)=>{ const ok = !c.avail || c.avail(S); return `<button class="choice ${ok?'':'off'}" data-act="choose" data-i="${i}" ${ok?'':'disabled'}><h4>${typeof c.label === 'function' ? c.label(S) : c.label}</h4>${c.sub(S) ? `<span class="muted small">${c.sub(S)}</span>` : ''}</button>`; }).join('')}</div>`}
-  </div></div>`;
+  if (celeShown()) return '';   // one thing at a time: the celebration first, then the news
+  const s = S, e = s.event, ev = findEvent(e.id), more = s.eventQueue && s.eventQueue.length, L = s.life, col = '#1b6a55';
+  const here = eventHere(s, e.id), room = !!here.room, flip = !!here.flip, meL = room ? here.left : 22, gap = room ? here.width*.6 + 1 : 7;
+  const sideL = flip ? (room ? 39 : 48) : meL + gap, sideR = flip ? meL - gap : Math.max(66, meL + gap + 34), saysB = room ? 3 : 4, headUp = room ? Math.max(2, here.bottom + here.height*.78 - saysB) : 0;
+  const saysPos = (flip ? `right:${100 - sideR}%;max-width:${Math.max(28, sideR - 44)}%` : `left:${sideL}%;max-width:${Math.max(28, sideR - sideL)}%`) + `;bottom:${saysB}%;max-height:56%${room ? `;--tb:max(12px,calc(${headUp.toFixed(1)}cqh - 10px))` : ''}`;
+  const bg = room ? `<div class="sc-room"${here.sky ? ` style="background:${here.sky}"` : ''}>${here.room}</div>` : sceneBg(here.kind, s, col, here.sign, {});
+  const reply = (act, i, label, sub, ok = true, cls = '') => `<button class="sc-reply ${cls}" data-act="${act}" data-i="${i}" ${ok ? '' : 'disabled'}><span class="l"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  const say = e.result ? `<b>${e.choiceLabel}.</b> ${e.result}<span class="beat">💡 <b>${e.id === 'quiz' ? 'Why' : 'Lesson'}:</b> ${typeof ev.lesson === 'function' ? ev.lesson(s) : ev.lesson}</span>${s.yx.adviserFee && !more ? `<span class="beat">Your adviser's ongoing service renewed for ${fyLabel(s.fy)}: ${money(s.yx.adviserFee)}. Unlimited advice this year: visit Marcus at Harbour Chambers any time.</span>` : ''}<span class="beat ev-rates">Cash rate ${s.cashRate.toFixed(2)}% · savings ${R.hisa(s).toFixed(2)}% · new mortgages ${R.newMort(s).toFixed(2)}%</span>`
+    : `<b class="ev-t">${e.title}</b><span class="beat">${e.body}</span>`;
+  const opts = e.result ? reply('event-ok', 0, more ? 'What else is new?' : `Get on with ${fyLabel(s.fy)}`, more ? 'There\'s more news' : '', true, 'key')
+    : ev.choices.map((c, i) => reply('choose', i, typeof c.label === 'function' ? c.label(s) : c.label, c.sub(s) || '', !c.avail || c.avail(s))).join('');
+  return `<div class="talk-scrim scene-scrim"><div class="vscene ev${flip ? ' flip' : ''}" role="dialog" aria-modal="true" aria-label="${String(e.title).replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">
+    <div class="sc-stage">${bg}
+      <div class="sc-top"><span class="sc-place sc-who"><small>${s.midEv ? 'Something came up' : `${fyLabel(s.fy)} · Age ${s.age}`}</small><b>${s.midEv ? dateLabel(s) : 'What\'s new'}${s.eventN > 1 ? ` · ${s.eventI} of ${s.eventN}` : ''}</b></span><span class="sc-place"><b>${here.label || 'At home'}</b><span>Bank <b class="sc-bank" data-count="avail" data-n="${available(s)}">${money(available(s))}</b></span></span></div>
+      <div class="sc-me" style="left:${meL}%${room ? `;bottom:${here.bottom}%;width:${here.width}%` : ''}">${fullBody(L.look, e.result ? 'happy' : 'neutral')}</div>
+      <div class="sc-bub think bk-think" data-k="${e.id}${e.result ? '-done' : ''}" style="left:${clamp(meL - 5, 2, 42)}%;right:auto;top:${room ? 15 : 12}%;width:52%"><div class="sc-say" aria-live="polite">${say}</div></div>
+      <div class="opts sc-says reveal" data-k="${e.id}${e.result ? '-done' : ''}" style="${saysPos}" aria-label="${e.result ? 'What next' : 'What you could do'}"><span class="sc-says-h">${e.result ? '💭 Right, then…' : '💭 I could…'}</span><div class="sc-says-in">${opts}</div></div>
+    </div></div></div>`;
 }
 function modalReport(r = S.report, view = false){
   const tr = r.tr; const dNW = r.end.nw - r.start.nw;
@@ -19111,7 +19216,7 @@ function modalReport(r = S.report, view = false){
   let body = '';
   if (step === 0){
     body = `<div class="grid2">
-     <div class="section" style="gap:4px"><span class="eyebrow">Net worth</span><span class="big">${money(r.end.nw)}</span><span class="${dNW>=0?'good':'bad'}" style="font-weight:700">${dNW>=0?'▲':'▼'} ${money(Math.abs(dNW))} this year</span></div>
+     <div class="section" style="gap:4px"><span class="eyebrow">Net worth</span><span class="big" data-up="${r.end.nw}" data-from="${r.start.nw}">${money(r.end.nw)}</span><span class="${dNW>=0?'good':'bad'}" style="font-weight:700">${dNW>=0?'▲':'▼'} ${money(Math.abs(dNW))} this year</span></div>
      <div class="section" style="gap:4px"><span class="eyebrow">Wellbeing</span><span class="big">${r.happyAfter}</span><span class="${r.happyAfter>=r.happyBefore?'good':'bad'}" style="font-weight:700">${r.happyAfter>=r.happyBefore?'▲':'▼'} ${Math.abs(r.happyAfter-r.happyBefore)} from ${r.happyBefore}</span></div></div>
      ${bvaHtml(r, (() => { const i = (S.reports || []).findIndex(x => x.fy === r.fy), q = i > 0 ? S.reports[i - 1] : null; return q && q.p ? q.p.netPay : null; })())}
      <div class="grid2"><table class="ledger"><tbody>
@@ -19152,15 +19257,15 @@ function modalReport(r = S.report, view = false){
      <details><summary class="muted" style="cursor:pointer">What moved your wellbeing</summary><table class="ledger" style="margin-top:8px"><tbody>${r.H.map(h=>`<tr><td>${h[0]}</td><td class="${h[1]>0?'good':h[1]<0?'bad':''}">${h[1]>0?'+':''}${Math.round(h[1])}</td></tr>`).join('')}${r.target != null ? `<tr class="sub"><td>The level your life supports</td><td>${r.target}</td></tr>` : ''}</tbody></table></details>`;
     body += peopleYear(r);
   } else if (step === 1){
-    body = `<div class="notice"><div class="notice-head"><div><span class="eyebrow">Notice of assessment (simulated)${r.agent?' · lodged by your tax agent':' · lodged on myTax'}</span><h3>${r.trFy ? `Your ${fyShort(r.trFy)} tax return` : `Your ${r.fy+1} tax return`}</h3>${r.trFy ? `<p class="small muted" style="margin:2px 0 0">${fyLabelOf(r.trFy)} · lodged in July</p>` : ''}</div><div style="text-align:right"><span class="eyebrow">${tr.result>=0?'Refund':'Payable'}</span><div class="big ${tr.result>=0?'good':'bad'}" style="font-size:1.8rem">${money(Math.abs(tr.result))}</div></div></div>${taxTable(tr, r.pFy || r.p, false)}</div>`;
+    body = `<div class="notice"><div class="notice-head"><div><span class="eyebrow">Notice of assessment (simulated)${r.agent?' · lodged by your tax agent':' · lodged on myTax'}</span><h3>${r.trFy ? `Your ${fyShort(r.trFy)} tax return` : `Your ${r.fy+1} tax return`}</h3>${r.trFy ? `<p class="small muted" style="margin:2px 0 0">${fyLabelOf(r.trFy)} · lodged in July</p>` : ''}</div><div style="text-align:right"><span class="eyebrow">${tr.result>=0?'Refund':'Payable'}</span><div class="big ${tr.result>=0?'good':'bad'}" style="font-size:1.8rem" data-up="${Math.abs(tr.result)}" data-from="0">${money(Math.abs(tr.result))}</div></div></div>${taxTable(tr, r.pFy || r.p, false)}</div>`;
   } else {
     body = `<div class="section" style="gap:12px">${r.lessons.map(l=>note('!', `<b>${l.t}.</b> ${l.b}`, 'hint')).join('')}${r.fact ? note('?', `<b>Did you know?</b> ${r.fact}`) : ''}</div>`;
   }
   const last = S.year >= YEARS_OF();
-  return `<div class="scrim"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt">
+  return `<div class="scrim"><div class="modal wide" data-rep="${r.fy}" data-step="${step}" role="dialog" aria-modal="true" aria-labelledby="mt">
    <p class="eyebrow">31 December ${r.fy+1} · End of the year · Age ${r.age}</p>
    <h2 id="mt">${dNW>=0?'Year done. You\'re ahead.':'Year done. A tough one.'}</h2>
-   ${tabs}${body}
+   ${tabs}<div class="repbody">${body}</div>
    <div class="row" style="justify-content:flex-end">${view ? `${UI.viewReport>0?'<button class="btn" data-act="viewnav" data-i="-1">← Previous year</button>':''}${UI.viewReport<S.reports.length-1?'<button class="btn" data-act="viewnav" data-i="1">Next year →</button>':''}<button class="btn primary" data-act="viewclose">Close</button>` : `${step<2?`<button class="btn" data-act="rstep" data-i="${step+1}">Next: ${['','Tax return','Lessons'][step+1]}</button>`:''}<button class="btn primary" data-act="next">${last?'See your final result':`Start ${fyLabel(r.fy+1)}`}</button>`}</div>
   </div></div>`;
 }
@@ -19183,11 +19288,11 @@ function modalFinal(){
    ['Money brain', iqLevel(S) >= 5, 'Reached Money IQ level 5'],
    ['Social butterfly', S.life && S.life.social >= 70, 'Kept your social life strong'],
   ];
-  return `<div class="scrim"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt">
+  return `<div class="scrim"><div class="modal wide" data-rep="final" data-step="0" role="dialog" aria-modal="true" aria-labelledby="mt">
    <p class="eyebrow">31 December ${S.fy+1} · Age ${S.age+1} · Game over</p>
    <h2 id="mt">${tier}, ${life}.</h2>
    <div class="grid3">
-    <div class="section" style="gap:4px"><span class="eyebrow">Net worth</span><span class="big">${money(pt.nw)}</span><span class="muted">${money(real)} in ${START_FY} dollars</span></div>
+    <div class="section" style="gap:4px"><span class="eyebrow">Net worth</span><span class="big" data-up="${pt.nw}" data-from="0">${money(pt.nw)}</span><span class="muted">${money(real)} in ${START_FY} dollars</span></div>
     <div class="section" style="gap:4px"><span class="eyebrow">Average wellbeing</span><span class="big">${avgHappy}</span><span class="muted">out of 100</span></div>
     <div class="section" style="gap:4px"><span class="eyebrow">Tax refunds / bills</span><span class="big" style="font-size:1.6rem">${kmoney(S.stats.refunds)} / ${kmoney(S.stats.bills)}</span></div>
    </div>
@@ -19638,7 +19743,7 @@ document.addEventListener('keydown', e => {
 // conversations from the keyboard: 1-9 picks a reply, arrows move between them, Space or Enter hurries the line along;
 // a tap anywhere on the scene does the same as tapping the speech bubble
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || (!UI.talk && !UI.open && !UI.book && !UI.fshop)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || (!UI.talk && !UI.open && !UI.book && !UI.fshop && !(S && (S.phase === 'event' || UI.payslip || UI.settled)))) return;
   const t = e.target; if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
   if (UI.fshop && !UI.talk && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); return fsClose(); }
   if (UI.book && !UI.talk && !UI.payslip && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); UI.book = null; return render(); }

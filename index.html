@@ -784,8 +784,8 @@ details.why[open] summary{margin-bottom:4px}
 .hnpc:hover svg{filter:drop-shadow(0 0 6px rgba(217,159,5,.9))}
 .hnpc:hover span,.hnpc:focus-visible span{background:var(--wattle);color:#14231c}
 .hnpc:focus-visible{outline:0}.hnpc:focus-visible svg{filter:drop-shadow(0 0 6px rgba(217,159,5,.9))}
-.hnpc.arriving{transition:left 1.5s ease-in-out,top 1.5s ease-in-out,opacity .3s;pointer-events:none;z-index:4}
-.hnpc.walking svg{animation:hbob .3s ease-in-out infinite alternate}
+.hnpc.arriving{transition:opacity .3s;pointer-events:none;z-index:4}
+.hnpc.gone{pointer-events:none}.hnpc.walking svg{animation:hbob .3s ease-in-out infinite alternate}
 .hnpc.hello svg{animation:hhello .22s ease-in-out 2 alternate}
 @keyframes hhello{to{transform:translateY(-9px)}}
 .hknock{position:absolute;z-index:5;transform:translate(-50%,-320%);background:var(--surface);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.14);animation:hknock .28s ease-in-out 3 alternate;pointer-events:none}
@@ -968,6 +968,8 @@ button.tut-glow,.btn.tut-glow,.spd.tut-glow{outline:3px solid #2a9d8f;outline-of
 @media (prefers-reduced-motion:no-preference){.hbreath{animation:hbreath 3.6s ease-in-out infinite;transform-origin:0 9px}@keyframes hbreath{50%{transform:scaleY(1.09)}}
 .hme.up > svg{animation:hup .6s ease-out;transform-origin:50% 100%}@keyframes hup{0%{transform:scaleY(.82);opacity:0}55%{transform:scaleY(1.05);opacity:1}100%{transform:none}}}
 .hstage:has(.hpass) .hpaused{display:none}
+.hme.lying > svg,.hme.lying .hprop{visibility:hidden}
+.hme.doing{z-index:5}
 .hsvg.old{position:absolute;inset:0;pointer-events:none}
 .hpass{--n:0;position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(15,26,58,calc(var(--n)*.88)),rgba(44,61,110,calc(var(--n)*.7)));transition:opacity .3s}
 .hpass::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(143,208,242,.75),rgba(255,217,160,.55));opacity:calc(1 - var(--n))}.hpass.bye{opacity:0}
@@ -10750,13 +10752,51 @@ function homeDo(k, i){
   if (a.talk){ openTalk(a.talk, {quick:a.talk === 'date' && !S.rel.partner && !S.life.date}); return; }
   walkTo(k, () => runAct(k, a));
 }
+/* walking at home: around the furniture, not through it, and at the same pace however far it is */
+const WALK = {step:.5, tile:210};   // floor squares for finding a way, and milliseconds to cross one tile
+const pxOf = e => [parseFloat(e.style.left)/100*HV.vw, parseFloat(e.style.top)/100*HV.vh];
+function walkWay(from, to){
+  const A = hInv(from), B = hInv(to), n = HV.n || 8, st = WALK.step, N = Math.round(n/st), m = .16;
+  const hit = (x, y) => x < .15 || y < .15 || x > n - .15 || y > n - .15 || (HV.occ || []).some(([a, b, w, d]) => x > a - m && x < a + w + m && y > b - m && y < b + d + m);
+  const clear = (p, q) => { const k = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1])/.12); for (let i = 1; i < k; i++) if (hit(p[0] + (q[0] - p[0])*i/k, p[1] + (q[1] - p[1])*i/k)) return false; return true; };
+  if (clear(A, B)) return [from, to];
+  const at = i => [(i % N + .5)*st, (Math.floor(i/N) + .5)*st], free = Array.from({length:N*N}, (_, i) => !hit(...at(i)));
+  const near = p => { let best = -1, bd = 1e9; for (let i = 0; i < N*N; i++) if (free[i]){ const c = at(i), d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d < bd){ bd = d; best = i; } } return best; };
+  const a = near(A), z = near(B); if (a < 0 || z < 0) return [from, to];
+  const cost = new Array(N*N).fill(1e9), prev = new Array(N*N).fill(-1), open = [a], done = new Set(), end = at(z); cost[a] = 0;
+  const left = i => { const c = at(i); return cost[i] + Math.hypot(c[0] - end[0], c[1] - end[1]); };
+  while (open.length){
+    let bi = 0; for (let i = 1; i < open.length; i++) if (left(open[i]) < left(open[bi])) bi = i;
+    const c = open.splice(bi, 1)[0]; if (c === z) break; if (done.has(c)) continue; done.add(c);
+    const cx = c % N, cy = Math.floor(c/N);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++){ const x = cx + dx, y = cy + dy, o = y*N + x; if ((!dx && !dy) || x < 0 || y < 0 || x >= N || y >= N || (dx && dy && (!free[cy*N + x] || !free[y*N + cx]))) continue;
+      const v = cost[c] + st*(dx && dy ? 1.414 : 1)*(free[o] ? 1 : 12);   // squeezing past furniture is a last resort
+      if (v < cost[o] - 1e-9){ cost[o] = v; prev[o] = c; open.push(o); } } }
+  const way = []; for (let i = z; i >= 0; i = prev[i]) way.unshift(at(i));
+  // pull the string tight: skip any corner you can already see past
+  const out = [A]; let k = 0; const pts = [A, ...way, B];
+  while (k < pts.length - 1){ let q = pts.length - 1; while (q > k + 1 && !clear(pts[k], pts[q])) q--; out.push(pts[q]); k = q; }
+  return out.map((p, i) => i === 0 ? from : i === out.length - 1 ? to : hp(...p));
+}
+// send someone along that way; returns how long it takes
+function walkEl(el, to, pace = 1, from = pxOf(el)){
+  const way = walkWay(from, to), tl = (p, q) => { const a = hInv(p), b = hInv(q); return Math.hypot(a[0] - b[0], a[1] - b[1]); }, seg = way.slice(1).map((p, i) => tl(way[i], p)), sum = seg.reduce((a, b) => a + b, 0);
+  const pc = p => ({left:p[0]/HV.vw*100 + '%', top:p[1]/HV.vh*100 + '%'}), ms = Math.round(clamp(sum*WALK.tile, 0, 1700)*pace);
+  el.style.transition = 'none'; Object.assign(el.style, pc(to));
+  if (ms > 40){ let d = 0; el.animate(way.map((p, i) => { if (i) d += seg[i - 1]; return Object.assign(pc(p), {offset:i === way.length - 1 ? 1 : Math.min(1, d/sum)}); }), {duration:ms}); }
+  return ms > 40 ? ms : 0;
+}
+// a guest heads home: out by the front door
+function guestGo(el){
+  el.classList.add('gone', 'walking'); el.removeAttribute('data-act'); el.inert = true;
+  const ms = walkEl(el, hMeAt2('door')); setTimeout(() => el.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'forwards'}), ms); setTimeout(() => el.remove(), ms + 250);
+}
 function walkTo(k, done){
   const me = $('#hme'); UI.hpos = k; setRoom(S);
   if (!me || matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
-  const [x, y] = hp(...standOf(k)); HOME.busy = true;
-  const slow = fatSlow(S); me.style.transitionDuration = (0.65*slow) + 's';
-  me.classList.add('walking'); me.classList.toggle('weary', slow > 1.2); me.style.left = (x/HV.vw*100) + '%'; me.style.top = (y/HV.vh*100) + '%'; homeCamTo(x/HV.vw, y/HV.vh, true);
-  setTimeout(() => { me.classList.remove('walking'); HOME.busy = false; done(); }, 700*slow);
+  const to = hMeAt(S), slow = fatSlow(S); HOME.busy = true;
+  me.classList.add('walking'); me.classList.toggle('weary', slow > 1.2); homeCamTo(to[0]/HV.vw, to[1]/HV.vh, true);
+  setTimeout(() => { me.classList.remove('walking'); me.style.transition = ''; HOME.busy = false; done(); }, walkEl(me, to, slow) + 40);
 }
 // what you're holding while you cook: a sizzling pan, a chopping board and a stack of lunch boxes, a takeaway bag
 const hpWisp = (x, y, d = 0) => `<path class="pp-steam" style="animation-delay:-${d}s" d="M${x} ${y} q-4 -6 0 -12 t0 -12" />`;
@@ -10820,6 +10860,7 @@ for (const [id, [f, pos]] of Object.entries(HPROPS2)) if (!HPROPS[id]){ HPROPS[i
 HPROPS.laundromat = HPROPS.wash; HPROPS.hangout = HPROPS.hangin = HPROPS.bringin = HPROPS.wash;
 // dozing and relaxing: a slower sway, eyes softly shut
 const HP_DOZE = new Set(['nap', 'hammock', 'massage', 'quiet', 'soak', 'sauna']);
+const HP_LIE = {nap:'bed', show:'sofa', vinyl:'sofa'};   // lying down for it: in bed, or stretched out on the couch
 const HP_STEAM = new Set(['soak', 'sauna']);
 function runAct(k, a){
   const s = S, L = s.life;
@@ -10828,6 +10869,8 @@ function runAct(k, a){
   const ms = HPROPS[a.id] || HP_STEAM.has(a.id) ? clamp(2200 + hours*400, 2600, 3800) : clamp(900 + hours*160, 1100, 2600), me = $('#hme'), bub = $('#hbub');   // kitchen jobs play out long enough to watch
   HOME.busy = true; UI.hact = {k, label:a.label, icon:a.icon};
   if (a.sleep){ HOME.st = 'sleep'; if (me) me.hidden = true; homeRelight(s); }   // into bed
+  if (HP_LIE[a.id]){ HOME.lie = HP_LIE[a.id]; if (me) me.classList.add('lying'); homeRelight(s);
+    if (me && HOME.lieAt){ me.style.transition = 'none'; me.style.left = HOME.lieAt[0]/HV.vw*100 + '%'; me.style.top = (HOME.lieAt[1] + 78)/HV.vh*100 + '%'; } }   // the label floats over your head
   if (bub){ bub.innerHTML = `<span>${a.icon}</span><b>${a.label}</b><i><em style="animation-duration:${ms}ms"></em></i>`; bub.hidden = false; }
   if (me) me.classList.add('doing');
   const prop = $('#hprop'), P = HPROPS[a.id] || (HP_STEAM.has(a.id) ? () => `<svg viewBox="0 0 100 70">${hpWisp(30, 60, 0)}${hpWisp(46, 56, .5)}${hpWisp(62, 60, 1)}${hpWisp(54, 50, 1.3)}</svg>` : null);
@@ -10842,7 +10885,7 @@ function runAct(k, a){
     if (f < 1) requestAnimationFrame(step); else finish(false);
   };
   const finish = rolled => {
-    HOME.busy = false; UI.hact = null; if (bub) bub.hidden = true; if (me) me.classList.remove('doing', 'dozing'); if (og) og.classList.remove('using'); if (prop){ prop.hidden = true; prop.innerHTML = ''; }
+    HOME.busy = false; UI.hact = null; if (HOME.lie){ HOME.lie = null; HOME.st = 'sleep'; }   /* up you get */ if (bub) bub.hidden = true; if (me) me.classList.remove('doing', 'dozing'); if (og) og.classList.remove('using'); if (prop){ prop.hidden = true; prop.innerHTML = ''; }
     if (a.once) L.act[actKey(s, a)] = 1;
     if (a.id === 'nap') L.fat = clamp((L.fat ?? 15) - 22, 0, 100);
     if (L.tut){ L.tut.f['act_' + a.id] = true; if (a.sleep) L.tut.f.slept = true; }
@@ -10863,7 +10906,7 @@ function runAct(k, a){
 // which light the room was drawn in, and who's still up: homeLive redraws it when the clock moves past one of these
 const homeLight = s => { const h = s.life.hour; return [h < 6, h < 6.5, h >= 18, h >= 19.5, h >= 22.5, lifeState(s) === 'sleep'].map(Number).join(''); };
 // asleep: just the head on the pillow, eyes shut, turned the way the bed lies; and the Zs drifting up
-const sleeperHead = (lk, [x, y], turn) => `<image href="${anPic(anKey(lk, 'sleep', 'head'), 100, 100, '33 18 134 134', () => ANIME.head(lk, 'sleep', {neck:false}))}" x="-19" y="-19" width="38" height="38" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+const sleeperHead = (lk, [x, y], turn, mood = 'sleep') => `<image href="${anPic(anKey(lk, mood, 'lying'), 100, 100, '33 18 134 134', () => ANIME.head(lk, mood, {neck:false}))}" x="-19" y="-19" width="38" height="38" transform="translate(${x} ${y}) rotate(${turn})"/>`;
 const sleepZs = ([x, y]) => [[0, 0, 12, 0], [10, -12, 15, .7], [22, -26, 19, 1.4]].map(([dx, dy, z, d]) => `<text class="pp-z" style="animation-delay:-${d}s" x="${x + dx}" y="${y + dy}" font-size="${z}" font-weight="900" fill="#4f6fe0" stroke="#fff" stroke-width="1.6" paint-order="stroke">Z</text>`).join('');
 // the light changed: swap just the drawing of the room, and fade the old one out over the new, so dusk falls instead of snapping
 const LIGHT_MS = 700;
@@ -10886,22 +10929,20 @@ function homeRelight(s){
 // off to work: you walk to the front door and out, and the clock waits for you
 const isOut = st => st === 'work' || st === 'commute';
 function homeLeave(){
-  const s = S, me = $('#hme'), was = UI.hpos; UI.hpos = 'door';
+  const s = S, me = $('#hme'); UI.hpos = 'door';
   if (!me || flowStill()) return homeLive();
-  const [x, y] = hMeAt2('door'), ms = was === 'door' ? 0 : UI.speed >= 3 ? 420 : 650, away = $('#haway');
+  const to = hMeAt2('door'), away = $('#haway');
   HOME.busy = true; me.hidden = false; if (away) away.hidden = true;
-  me.style.transitionDuration = ms + 'ms'; void me.offsetWidth; if (ms) me.classList.add('walking');
-  me.style.left = (x/HV.vw*100) + '%'; me.style.top = (y/HV.vh*100) + '%'; homeCamTo(x/HV.vw, y/HV.vh, true);
+  me.classList.add('walking'); homeCamTo(to[0]/HV.vw, to[1]/HV.vh, true); const ms = walkEl(me, to, UI.speed >= 3 ? .5 : .8);   // you're due at work, so a bit brisker
   setTimeout(() => { if (me.isConnected) me.animate([{opacity:1}, {opacity:0}], {duration:220}); }, ms);
-  setTimeout(() => { me.classList.remove('walking'); me.style.transitionDuration = ''; HOME.busy = false; if (S === s && $('#hstage')) homeLive(); }, ms + 200);
+  setTimeout(() => { me.classList.remove('walking'); me.style.transition = ''; HOME.busy = false; if (S === s && $('#hstage')) homeLive(); }, ms + 200);
 }
 // and home again: in through the door and over to the couch
 function homeArrive(){
-  const me = $('#hme'); UI.hpos = 'door'; if (!me || flowStill()) return homeLive();
-  const [x, y] = hMeAt2('door'); me.style.transition = 'none'; me.style.left = (x/HV.vw*100) + '%'; me.style.top = (y/HV.vh*100) + '%'; me.hidden = false; void me.offsetWidth;
-  me.style.transition = ''; me.style.transitionDuration = ''; me.animate([{opacity:0}, {opacity:1}], {duration:250}); me.classList.add('walking'); UI.hpos = 'tv'; homeLive();
-  const s = S, [a, b] = hMeAt(s); homeCamTo(a/HV.vw, b/HV.vh, true); HOME.busy = true;   // nobody knocks until you're inside
-  setTimeout(() => { me.classList.remove('walking'); HOME.busy = false; if (S === s && $('#hstage')) homeLive(); }, 700);
+  const s = S, me = $('#hme'); UI.hpos = 'tv'; if (!me || flowStill()) return homeLive();
+  homeLive(); const from = hMeAt2('door'), to = hMeAt(s); HOME.busy = true;   // nobody knocks until you're inside
+  me.hidden = false; me.classList.add('walking'); me.animate([{opacity:0}, {opacity:1}], {duration:250}); homeCamTo(to[0]/HV.vw, to[1]/HV.vh, true);
+  setTimeout(() => { me.classList.remove('walking'); me.style.transition = ''; HOME.busy = false; if (S === s && $('#hstage')) homeLive(); }, walkEl(me, to, UI.speed >= 3 ? .5 : .8, from) + 50);
 }
 const hMeAt2 = k => { setRoom(S); return hp(...standOf(k)); };
 // skipping ahead: the sun and moon swing past while the hours spin by
@@ -11135,6 +11176,7 @@ function homeArt0(s){
     T += hbox(fx, fy, 1.0, .22, 30, shade(sc, -0.04), 3) + hbox(fx, fy + .22, 1.0, 1.86, 14, shade(sc, -0.1), 3);
     T += hbox(fx + .04, fy + .24, .68, .9, 8, shade(sc, 0.06), 17) + hbox(fx + .04, fy + 1.16, .68, .9, 8, shade(sc, 0.06), 17);
     T += hbox(fx + .5, fy + .34, .14, .44, 15, shade(H.rug, 0.2), 25) + hbox(fx + .5, fy + 1.5, .14, .44, 15, '#e9c46a', 25);
+    if (HOME.lie === 'sofa'){ HOME.lieAt = hp(fx + .4, fy + .2, 44); T += sleeperHead(s.life.look, HOME.lieAt, 63, 'happy'); }
     if (night && s.life.couch) T += sleeperHead(s.life.look, hp(fx + .4, fy + .2, 44), 63) + sleepZs(hp(fx + .4, fy + .2, 60));   // passed out on the couch
     T += hbox(fx + .7, fy + .22, .3, 1.86, 40, sc, 3);
     T += hPX(fx + 1.0, fy + 1.15, fy + 1.65, 12, 43, '#efe3c8') + hPX(fx + 1.0, fy + 1.15, fy + 1.65, 20, 24, '#b5523b', 'opacity=".7"') + hPX(fx + 1.0, fy + 1.15, fy + 1.65, 30, 33, '#b5523b', 'opacity=".7"');
@@ -11158,11 +11200,12 @@ function homeArt0(s){
     Bd += hbox(x + .18, y + .01, .34, 2.88, 5.5, shade(H.rug, -0.05), 26.5) + hPY(y + 2.89, x + .18, x + .52, 11, 32, shade(H.rug, -0.15));
     Bd += hbox(x + 1.52, y + .02, .32, 2.86, 6, '#ffffff', 26);
     Bd += hbox(x + 1.64, y + .18, .46, 1.2, 9, '#fdfcf8', 28) + hbox(x + 1.64, y + 1.5, .46, 1.2, 9, '#fdfcf8', 28);
-    const inBed = (night && !s.life.couch ? [[s.life.look, 2.1]] : []).concat((hr >= 22.5 || hr < 6.5) && s.rel.partner && s.rel.together && s.rel.partner.look ? [[s.rel.partner.look, .78]] : []);   // everyone still up is drawn standing instead
+    const inBed = (HOME.lie === 'bed' || (night && !s.life.couch) ? [[s.life.look, 2.1]] : []).concat((hr >= 22.5 || hr < 6.5) && s.rel.partner && s.rel.together && s.rel.partner.look ? [[s.rel.partner.look, .78]] : []);   // everyone still up is drawn standing instead
     for (const [lk, v] of inBed.reverse()){ const c = hp(x + .8, y + v, 33);
       Bd += sleeperHead(lk, hp(x + 1.86, y + v, 47), 88) + `<g transform="translate(${c[0]} ${c[1]}) rotate(26.6)"><g class="hbreath"><path d="M-46 6 Q-46 -7 -30 -9 Q-12 -12 2 -15 Q22 -21 36 -13 Q45 -6 42 8 Q38 15 24 15 L-34 14 Q-46 13 -46 6Z" fill="${shade(duv, .07)}" stroke="${shade(duv, -.25)}" stroke-width="1"/><path d="M-26 -5 Q-8 -9 4 -4 M8 -11 Q22 -11 32 -4" fill="none" stroke="${shade(duv, -.16)}" stroke-width="1.2" stroke-linecap="round"/></g></g>`; }
     { const bh = upgBedHead(x, y, upgTier(s, 'bed'), dusk); Bd += inBed.length && upgTier(s, 'bed') > 0 ? `<g opacity=".4">${bh}</g>` : bh; }   // a tall bedhead goes see-through so it doesn't hide who's asleep
-    if (night && !s.life.couch) Bd += sleepZs(hp(x + 1.95, y + 2.1, 64));
+    if (HOME.lie === 'bed') HOME.lieAt = hp(x + 1.95, y + 2.1, 90);
+    if (HOME.lie === 'bed' || (night && !s.life.couch)) Bd += sleepZs(hp(x + 1.95, y + 2.1, 64));
     for (let i = 1; i < 6; i++) Bd += hline([x + 2.4, y + i*.483, 10], [x + 2.4, y + i*.483, 40], '#6b4f35', 1.2);
     if (F.guitar){ const g = at(5.0, .3, 0);
       Bd += `<g transform="translate(${g[0]} ${g[1]}) rotate(-12)"><rect x="-2.5" y="-74" width="5" height="48" rx="2" fill="#5b3a22"/><rect x="-4.5" y="-86" width="9" height="14" rx="2" fill="#3a2414"/><ellipse cx="0" cy="-28" rx="10" ry="11" fill="#c0703a"/><ellipse cx="0" cy="-11" rx="13.5" ry="13" fill="#c0703a"/><ellipse cx="-4" cy="-16" rx="5" ry="9" fill="#fff" opacity=".14"/><circle cx="0" cy="-24" r="4.2" fill="#2b1a10"/><rect x="-6" y="-9" width="12" height="3" rx="1.2" fill="#2b1a10"/><g stroke="#f4e9d0" stroke-width=".5"><line x1="-1.5" y1="-84" x2="-1.5" y2="-8"/><line x1="0" y1="-84" x2="0" y2="-8"/><line x1="1.5" y1="-84" x2="1.5" y2="-8"/></g></g>`; }
@@ -11434,15 +11477,15 @@ function guestWalkIn(g, to, done){
   const room = document.querySelector('.hroom');
   if (!room || matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
   const [dx, dy] = hp(...standOf('door')), pc = (v, w) => (v/w*100) + '%';
-  HOME.busy = true;
+  HOME.busy = true; let walkMs = 0;
   const kn = document.createElement('div'); kn.className = 'hknock'; kn.textContent = '🚪 Knock knock!'; kn.style.left = pc(dx, HV.vw); kn.style.top = pc(dy, HV.vh); room.appendChild(kn);
   const el = document.createElement('div'); el.className = 'hnpc arriving walking';
   el.innerHTML = fullBody(g.look, 'happy', {pants:g.npc ? undefined : '#5b4636'}) + `<span>${g.name}</span>`;
   el.style.left = pc(dx, HV.vw); el.style.top = pc(dy, HV.vh); el.style.opacity = '0'; room.appendChild(el);
   try { homeCamTo(dx/HV.vw, dy/HV.vh, true); } catch (e){}
-  setTimeout(() => { kn.remove(); el.style.opacity = '1'; el.style.left = pc(to[0], HV.vw); el.style.top = pc(to[1], HV.vh); try { homeCamTo(to[0]/HV.vw, to[1]/HV.vh, true); } catch (e){} }, 850);
-  setTimeout(() => { el.classList.remove('walking'); el.classList.add('hello'); }, 850 + 1500);
-  setTimeout(() => { HOME.busy = false; el.remove(); done(); }, 850 + 1500 + 450);
+  setTimeout(() => { kn.remove(); el.style.opacity = '1'; walkMs = walkEl(el, to); try { homeCamTo(to[0]/HV.vw, to[1]/HV.vh, true); } catch (e){}
+    setTimeout(() => { el.classList.remove('walking'); el.classList.add('hello'); }, walkMs);
+    setTimeout(() => { HOME.busy = false; el.remove(); done(); }, walkMs + 450); }, 850);
 }
 // Mel turns up in person on your first morning to get you started
 function melArrive(){
@@ -11481,6 +11524,7 @@ function homeLive(){
   const dark = st === 'sleep' ? 0.42 : L.hour >= 18 ? Math.min(0.3, (L.hour - 18)*0.07) : L.hour < 7.5 ? 0.25 : 0;
   stage.style.setProperty('--dark', dark);
   stage.dataset.state = HOME.busy ? 'busy' : st;
+  if (!HOME.busy && !UI.talk && !flowStill()) for (const k of ['guest', 'guest2']){ const g = L[k], e = g && absHour(s) >= g.until && document.querySelector(`.hroom > .hnpc[data-k="${k}"]:not(.arriving):not(.gone)`); if (e) guestGo(e); }
   const me = $('#hme'), away = $('#haway');
   if (!HOME.busy && me){
     const [x, y] = hMeAt(S);
@@ -17550,6 +17594,7 @@ function flowBefore(){
   if (FLOW.of !== S){ FLOW.of = S; FLOW.bars = {}; FLOW.nums = {}; }   // another game: nothing to count from
   for (const i of document.querySelectorAll('#app .lm .bar i')) if (barKey(i)) FLOW.bars[barKey(i)] = i.style.width;
   for (const b of document.querySelectorAll('#app [data-count]')) FLOW.nums[b.dataset.count] = Number(b.dataset.at ?? b.dataset.n);
+  FLOW.folk = flowStill() ? [] : [...document.querySelectorAll('#app .hroom > .hnpc:not(.arriving)')].map(e => ({e, k:e.dataset.k, gone:e.classList.contains('gone'), at:[e.style.left, e.style.top]}));
   if (flowStill()) return [];
   return FLOW_OUT.map(q => { const e = document.querySelector(`#app ${q}:not(.bye)`), p = e && e.parentElement; if (!e) return null;
     return {q, e, top:e.scrollTop, into:p.id ? '#' + p.id : p.classList.length ? '.' + p.classList[0] : ''}; }).filter(o => o && o.into);
@@ -17561,6 +17606,10 @@ function flowAfter(was, moved){
     const c = o.e.cloneNode(true); c.classList.add('bye'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
     for (const x of [c, ...c.querySelectorAll('[data-act]')]) if (x.dataset.act) x.dataset.act = '';
     box.appendChild(c); c.scrollTop = o.top; setTimeout(() => c.remove(), 200); }
+  // people at home: whoever moved walks to their new spot, and a guest who's leaving sees themselves out
+  { const room = document.querySelector('#app .hroom'); if (room && !UI.talk) for (const p of FLOW.folk || []){ const e = room.querySelector(`:scope > .hnpc[data-k="${p.k}"]`);
+      if (e){ const from = p.at.map((v, i) => parseFloat(v)/100*(i ? HV.vh : HV.vw)), to = pxOf(e); if (!p.gone && Math.hypot(from[0] - to[0], from[1] - to[1]) > 12){ e.classList.add('walking'); const ms = walkEl(e, to, 1, from); setTimeout(() => e.classList.remove('walking'), ms); } }
+      else if (!p.gone && /^guest/.test(p.k) && !UI.arriving){ const c = p.e.cloneNode(true); room.appendChild(c); guestGo(c); } } }
   for (const i of document.querySelectorAll('#app .lm .bar i')){ const w = FLOW.bars[barKey(i)]; if (w && w !== i.style.width) i.animate([{width:w}, {width:i.style.width}], {duration:600, easing:'ease-out'}); }
   for (const b of document.querySelectorAll('#app [data-count]')){ const a = FLOW.nums[b.dataset.count], z = Number(b.dataset.n); if (a != null && Number.isFinite(a) && Math.abs(z - a) >= 1) countTo(b, a, z); }
 }

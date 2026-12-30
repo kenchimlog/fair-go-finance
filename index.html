@@ -17597,7 +17597,7 @@ const FLOW_OUT = ['.hmenu', '.hphone', '.appsheet', '.scrim', '.cele-scrim', '.c
 const barKey = i => { const box = i.closest('.lm'), l = box && box.querySelector('.top span'); return l ? l.textContent : ''; };
 const flowStill = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Money, Budget and the phone, just before a redraw: where you'd scrolled to, how full the jars and bars were, and which button you were on
-const sheetNow = () => document.querySelector('#app .appsheet:not(.bye)'), phoneNow = () => document.querySelector('#app .hphone:not(.bye)');
+const sheetNow = () => document.querySelector('#app .appsheet:not(.bye)'), phoneNow = () => document.querySelector('#app .hphone[data-tab]:not(.bye)');   // the real phone, not the trip and furnishing lists that share its frame
 const phoneAt = () => [UI.phoneTab || 'home', UI.phoneTab === 'shop' && UI.store ? Object.entries(UI.store).filter(([, v]) => v == null || typeof v !== 'object').join() : '', UI.galView, UI.calOff].join('|');
 const sheetAt = e => e.className.replace(/ ?(bye|pop)/g, '') + (e.classList.contains('app-money') ? '|' + (UI.mview || 'have') : '');
 const lvlY = g => Number(g.dataset.y) + (new DOMMatrixReadOnly(getComputedStyle(g).transform)).f;
